@@ -10,10 +10,10 @@ import org.arkanoid.arkanoid.myProject.Models.*;
 
 public class Render {
     public Pane gamePane = new Pane();
-    public static final int WINDOW_WIDTH = 800;
-    public static final int WINDOW_HEIGHT = 600;
+    public static final int WINDOW_WIDTH = 700;
+    public static final int WINDOW_HEIGHT = 700;
 
-    private final java.util.HashMap<GameObject, javafx.scene.shape.Shape> shapes = new java.util.HashMap<>();
+    private static final java.util.HashMap<GameObject, javafx.scene.shape.Shape> shapes = new java.util.HashMap<>();
 
     private final Text statusText = new Text("Click to start");
 
@@ -41,7 +41,26 @@ public class Render {
                 }
                 case Brick brick -> {
                     shape = new Rectangle(obj.getX(), obj.getY(), obj.getWidth(), obj.getHeight());
-                    shape.setFill(obj instanceof StrongBrick ? Color.ORANGE : Color.GREEN);
+                    if (obj instanceof UnbreakableBrick) {
+                        shape.setFill(Color.RED);
+                    } else if (obj instanceof SuperStrongBrick) {
+                        shape.setFill(Color.DEEPSKYBLUE); // xanh biển
+                    } else if (obj instanceof StrongBrick) {
+                        shape.setFill(Color.ORANGE);
+                    } else {
+                        shape.setFill(Color.GREEN); // NormalBrick
+                    }
+                }
+                case PowerUp pu -> {
+                    javafx.scene.shape.Rectangle r = new Rectangle(obj.getX(), obj.getY(), obj.getWidth(), obj.getHeight());
+                    if (pu instanceof ExpandPaddlePowerUp) {
+                        r.setFill(Color.YELLOW);
+                    } else if (pu instanceof FastBallPowerUp) {
+                        r.setFill(Color.CYAN);
+                    } else {
+                        r.setFill(Color.WHITE);
+                    }
+                    shape = r;
                 }
                 default -> {
                     shape = new Rectangle(obj.getX(), obj.getY(), obj.getWidth(), obj.getHeight());
@@ -66,6 +85,10 @@ public class Render {
         }
     }
 
+    public javafx.scene.shape.Shape getShape(GameObject obj) {
+        return shapes.get(obj);
+    }
+
     public void remove(GameObject obj) {
         if (shapes.containsKey(obj)) {
             gamePane.getChildren().remove(shapes.get(obj));
@@ -75,6 +98,11 @@ public class Render {
 
     public void showGameOver() {
         statusText.setText("Game Over");
+        gamePane.getChildren().add(statusText);
+    }
+
+    public void showGameWin() {
+        statusText.setText("You Win");
         gamePane.getChildren().add(statusText);
     }
 

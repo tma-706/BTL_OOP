@@ -13,13 +13,13 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) {
         Render renderer = new Render();
-        Paddle paddle = new Paddle(350, 550, 100, 20);
-        Ball ball = new Ball(400, 500, 20, 20);
+        Paddle paddle = new Paddle(350, 650, 100, 20);
+        Ball ball = new Ball(400, 600, 20, 20);
         GameManager gameManager = new GameManager(paddle, ball, renderer);
 
         renderer.setGameManager(gameManager);
 
-        Scene scene = new Scene(renderer.gamePane, 800, 600);
+        Scene scene = new Scene(renderer.gamePane, 700, 700);
         scene.setFill(Color.BLACK);
 
         primaryStage.setScene(scene);
