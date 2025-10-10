@@ -2,7 +2,6 @@ module org.arkanoid.arkanoid {
     requires javafx.controls;
     requires javafx.fxml;
     requires javafx.graphics;
-    requires java.desktop;
 
 
     opens org.arkanoid.arkanoid.myProject.View to javafx.graphics;
