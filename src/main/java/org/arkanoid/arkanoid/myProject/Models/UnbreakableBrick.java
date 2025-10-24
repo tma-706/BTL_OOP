@@ -8,6 +8,10 @@ public class UnbreakableBrick extends Brick{
     }
 
     @Override
+    public void takeHit() {
+    }
+
+    @Override
     public boolean isDestroyed() {
         return false; // luôn không vỡ
     }

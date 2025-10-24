@@ -13,13 +13,15 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) {
         Render renderer = new Render();
-        Paddle paddle = new Paddle(350, 650, 100, 20);
+        Paddle paddle = new Paddle(350, 632, 100, 38);
         Ball ball = new Ball(400, 600, 20, 20);
         GameManager gameManager = new GameManager(paddle, ball, renderer);
 
         renderer.setGameManager(gameManager);
+        renderer.initializeUI(gameManager);
 
-        Scene scene = new Scene(renderer.gamePane, 700, 700);
+//        renderer.gameLayer.getChildren().add(renderer.gamePane);
+        Scene scene = new Scene(renderer.root, 850, 700);
         scene.setFill(Color.BLACK);
 
         primaryStage.setScene(scene);
@@ -28,6 +30,7 @@ public class Main extends Application {
 
         gameManager.setupMouseControl(scene);
         gameManager.drawAll();
+//        renderer.drawEverything();
         gameManager.startGameLoop(); // vòng lặp chạy trong GameManager
     }
 
