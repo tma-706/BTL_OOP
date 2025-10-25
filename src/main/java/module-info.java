@@ -2,18 +2,11 @@ module org.arkanoid.arkanoid {
     requires javafx.controls;
     requires javafx.fxml;
     requires javafx.graphics;
-    requires java.desktop;
 
 
-    opens org.arkanoid.arkanoid.myProject.GameRunner to javafx.fxml;
-    exports org.arkanoid.arkanoid.myProject.GameRunner;
     opens org.arkanoid.arkanoid.myProject.View to javafx.graphics;
-    opens org.arkanoid.arkanoid.myProject.System to javafx.fxml;
     exports org.arkanoid.arkanoid.myProject.View; // Export package View
     exports org.arkanoid.arkanoid.myProject.Models;
-    exports org.arkanoid.arkanoid.myProject.System;
-    exports org.arkanoid.arkanoid.myProject.System.States;
-    opens org.arkanoid.arkanoid.myProject.System.States to javafx.fxml;
-    exports org.arkanoid.arkanoid.myProject.System.States.Menu;
-    opens org.arkanoid.arkanoid.myProject.System.States.Menu to javafx.fxml;// Export package Models nếu cần
+    exports org.arkanoid.arkanoid.myProject.GameRunner;
+    exports org.arkanoid.arkanoid.myProject.Controller;// Export package Models nếu cần
 }
