@@ -1,22 +1,6 @@
-package org.arkanoid.arkanoid.myProject.System.States;
+package org.arkanoid.arkanoid.myProject.Controller;
 
 import javafx.animation.AnimationTimer;
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-import org.arkanoid.arkanoid.myProject.GameRunner.Main;
-import org.arkanoid.arkanoid.myProject.Models.*;
-import org.arkanoid.arkanoid.myProject.System.InputHandler;
-import org.arkanoid.arkanoid.myProject.System.StatesManager;
-import org.arkanoid.arkanoid.myProject.View.GameplayRenderer;
-
-import java.io.*;
-import org.arkanoid.arkanoid.myProject.Models.Ball;
-import org.arkanoid.arkanoid.myProject.Models.Brick;
-import org.arkanoid.arkanoid.myProject.Models.NormalBrick;
-import org.arkanoid.arkanoid.myProject.Models.Paddle;
-import org.arkanoid.arkanoid.myProject.Models.PowerUp;
-import org.arkanoid.arkanoid.myProject.Models.StrongBrick;
-
-=======
 import javafx.scene.Scene;
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.View.Render;
@@ -26,29 +10,24 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
 import java.util.ArrayList;
 import java.util.List;
 
-public class GameplayManager extends StatesManager {
-
-    private Paddle paddle;
-    private Ball ball;
+public class GameManager {
+    private final Paddle paddle;
+    private final Ball ball;
     private final List<Brick> bricks = new ArrayList<>();
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-    private GameplayRenderer renderer;
-=======
     private final Render renderer;
     private  UI ui;
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     private final String[] maps = {"brick_1", "brick_2", "brick_3", "brick_4", "brick_5", "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"};
     private int currentMap = 0;
 
+    private AnimationTimer gameLoop;
+    private GameState gameState = GameState.READY;
     private int score = 0;
     private int lives = 3;
-
     // Khoảng cách giữa đáy bóng và mặt trên của paddle
     private static final int BALL_PADDLE_GAP = -1;
 
@@ -56,32 +35,13 @@ public class GameplayManager extends StatesManager {
     private int readyRollDir = 1;      // 1: sang phải, -1: sang trái
     private int readyRollSpeed = 1;    // px/frame (có thể chỉnh)
 
-    private void initPaddle () {
-        this.paddle = new Paddle(350, 650, 100, 20);
-    }
-
-    private final void initBall () {
-        this.ball = new Ball(400, 600, 20, 20);
-    }
-
-    private void initRenderer () {
-        this.renderer = new GameplayRenderer();
-    }
-
-    public GameplayRenderer getRenderer(){
-        return renderer;
-    }
-
-    @Override
-    public final void init() {
-        initPaddle();
-        initBall();
-        initRenderer();
+    public GameManager(Paddle paddle, Ball ball, Render renderer) {
+        this.paddle = paddle;
+        this.ball = ball;
+        this.renderer = renderer;
 
         initBricks(maps[currentMap]); // load map đầu tiên
         positionBallOnPaddle();
-        animateBallOnPaddle();
-        renderer.draw(paddle);
     }
 
     private void initBricks(String mapFile) {
@@ -149,7 +109,7 @@ public class GameplayManager extends StatesManager {
     }
 
     // Cập nhật lăn bóng trên paddle khi READY
-    public void animateBallOnPaddle() {
+    private void animateBallOnPaddle() {
         // Giữ Y ngay trên paddle
         ball.setY(paddle.getY() - ball.getHeight() - BALL_PADDLE_GAP);
 
@@ -172,49 +132,12 @@ public class GameplayManager extends StatesManager {
 //        renderer.draw(ball);
     }
 
+    // Đăng ký input, ủy quyền xử lý cho handleInput()
+    public void setupMouseControl(Scene scene) {
+        scene.setOnMouseMoved(event -> handleInput("mouseMove", event.getX(), event.getY()));
+        scene.setOnMouseClicked(event -> handleInput("mouseClick", event.getX(), event.getY()));
+    }
 
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-
-    @Override
-    public void handleInput () {
-        switch (CurrentState.getGameState()) {
-
-            //check and handle mouse move
-            case RUNNING :
-                if (InputHandler.getInstance().isMouseMoved() && CurrentState.getGameState() == GameState.RUNNING) {
-                  paddle.moveTo((int) InputHandler.getInstance().getMouseX());
-                  renderer.draw(paddle);
-        }
-                //check if there are any key pressed
-                else if (InputHandler.getInstance().isAnyKeyPressed() && CurrentState.getGameState() == GameState.RUNNING) {
-          switch (InputHandler.getInstance().getLastPressedKey()) {
-            case ESCAPE:
-              CurrentState.setGameState(GameState.MENU);
-          }
-                }
-                break;
-            case READY :
-
-                //check and handle mouse move
-                if (InputHandler.getInstance().isMouseMoved() && CurrentState.getGameState() == GameState.READY) {
-                    paddle.moveTo((int) InputHandler.getInstance().getMouseX());
-                    renderer.draw(paddle);
-                }
-
-                //check and handle mouse click
-                else if (InputHandler.getInstance().isMousePressed() && CurrentState.getGameState() == GameState.READY){
-                    startGameplay();
-                }
-
-                //check if there are any key pressed
-                else if (InputHandler.getInstance().isAnyKeyPressed() && CurrentState.getGameState() == GameState.READY) {
-          switch (InputHandler.getInstance().getLastPressedKey()) {
-            case ESCAPE:
-              CurrentState.setGameState(GameState.MENU);
-          }
-        }
-                break;
-=======
     // Phương thức theo thiết kế: xử lý input vào
     public void handleInput(String type, double x, double y) {
         if ("mouseMove".equals(type)) {
@@ -231,29 +154,19 @@ public class GameplayManager extends StatesManager {
             if (gameState == GameState.READY) {
                 startGame();
             }
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
         }
     }
 
     // Phương thức theo thiết kế: bắt đầu game
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-    public void startGameplay() {
-        if (CurrentState.getGameState() != GameState.READY) return;
-        CurrentState.setGameState(GameState.RUNNING);
-        ball.setSpeed(2);
-=======
     public void startGame() {
         if (gameState != GameState.READY) return;
         gameState = GameState.RUNNING;
         ball.setSpeed(4);
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
         ball.setVelocityX(ball.getSpeed());
         ball.setVelocityY(-4);
         renderer.removeStatusText();
     }
 
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-=======
     // Bắt đầu vòng lặp game trong GameManager
     public void startGameLoop() {
         if (gameLoop != null) return;
@@ -279,15 +192,13 @@ public class GameplayManager extends StatesManager {
             gameLoop = null;
         }
     }
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
 
     // Phương thức theo thiết kế: cập nhật mỗi frame
-    @Override
-    public void update() {
-        if (CurrentState.getGameState() != GameState.RUNNING) return;
+    public void updateGame() {
+        if (gameState != GameState.RUNNING) return;
         ball.update();
 
-        // updateGameWorld powerups rơi xuống
+        // update powerups rơi xuống
         for (int i = 0; i < powerUps.size(); i++) {
             PowerUp pu = powerUps.get(i);
             pu.update(); // cho rơi xuống tốc độ 2px/frame
@@ -343,13 +254,8 @@ public class GameplayManager extends StatesManager {
         if (ball.getX() <= 0) {
             ball.setX(0);
             ball.bounceX();
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-        } else if (ball.getX() + ball.getWidth() >= GameplayRenderer.WINDOW_WIDTH) {
-            ball.setX(GameplayRenderer.WINDOW_WIDTH - ball.getWidth());
-=======
         } else if (ball.getX() + ball.getWidth() >= Render.GAME_WIDTH) {
             ball.setX(Render.GAME_WIDTH - ball.getWidth());
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
             ball.bounceX();
         }
         // Trần
@@ -430,16 +336,12 @@ public class GameplayManager extends StatesManager {
         }
 
         // Rơi khỏi đáy
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-        if (ball.getY() > GameplayRenderer.WINDOW_HEIGHT) {
-=======
         if (ball.getY() > Render.GAME_HEIGHT) {
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
             lives--;
             if (lives > 0) {
                 // reset bóng + paddle
                 positionBallOnPaddle();
-                CurrentState.setGameState(GameState.READY);
+                gameState = GameState.READY;
             } else {
                 gameOver();
             }
@@ -454,9 +356,6 @@ public class GameplayManager extends StatesManager {
             }
         }
         if (!hasBreakable) {
-            for(Brick b : bricks) {
-                    renderer.remove(b);
-            }
             nextMap();
         }
     }
@@ -468,35 +367,24 @@ public class GameplayManager extends StatesManager {
         if (currentMap >= maps.length) {
             // Hết map -> game win
             renderer.showGameWin();
+            stopGameLoop();
             return;
         }
+
         // load map tiếp theo
         initBricks(maps[currentMap]);
         positionBallOnPaddle();
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-        render();
-        CurrentState.setGameState(GameState.READY);
-=======
 //        drawAll();
         gameState = GameState.READY;
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     }
 
     // Phương thức theo thiết kế: kết thúc game
     public void gameOver() {
-        CurrentState.setGameState(GameState.GAME_OVER);
+        gameState = GameState.GAME_OVER;
         renderer.showGameOver();
+        stopGameLoop();
     }
 
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-    public void render() {
-        renderer.draw(paddle);
-        renderer.draw(ball);
-        for (Brick brick : bricks) {
-            renderer.draw(brick);
-        }
-        // Nếu có PowerUp thì renderer.draw cho từng cái ở đây
-=======
     public void drawAll() {
         // DRAW IMAGES
         renderer.clearImages();
@@ -509,7 +397,6 @@ public class GameplayManager extends StatesManager {
     //        scoreText.setText("Score: " + score);
     //        livesText.setText("Lives: " + lives);
     //        messageText.setText(state.equals("READY") ? "Click to start" : "");
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     }
 
 
@@ -522,8 +409,6 @@ public class GameplayManager extends StatesManager {
         return lives;
     }
 
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-=======
     public int getCurrentMap() {
         return currentMap;
     }
@@ -532,20 +417,14 @@ public class GameplayManager extends StatesManager {
         return gameState;
     }
 
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     public List<PowerUp> getPowerUps() {
         return powerUps;
     }
 
-<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
-    @Override
-    public void dispose() {}
-=======
     // Setter UI
     public void setUI(UI ui) {
         this.ui = ui;
     }
 
 
->>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
 }
