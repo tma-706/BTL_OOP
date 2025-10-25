@@ -13,10 +13,17 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
-import org.arkanoid.arkanoid.myProject.Controller.GameManager;
+import org.arkanoid.arkanoid.myProject.System.States.GameplayManager;
 import org.arkanoid.arkanoid.myProject.Models.*;
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/View/GameplayRenderer.java
+public class GameplayRenderer {
+    public Pane gamePane = new Pane();
+    public static final int WINDOW_WIDTH = 700;
+    public static final int WINDOW_HEIGHT = 700;
+=======
 public class Render {
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/View/Render.java
 
     public static final int GAME_WIDTH = 720;
     public static final int GAME_HEIGHT = 700;
@@ -49,8 +56,14 @@ public class Render {
 
     private final Text statusText = new Text("Click to start");
 
-    private GameManager gameManager;
+    private GameplayManager gameplayManager;
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/View/GameplayRenderer.java
+    public GameplayRenderer() {
+        gamePane.setStyle("-fx-background-color: black;");
+        statusText.setX((double) WINDOW_WIDTH / 2 - 100);
+        statusText.setY((double) WINDOW_HEIGHT / 2);
+=======
     public Render() {
         BackgroundImage bg = new BackgroundImage(
                 bgImage,
@@ -74,6 +87,7 @@ public class Render {
 
         statusText.setX((double) GAME_WIDTH / 2 - 100);
         statusText.setY((double) GAME_HEIGHT / 2);
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/View/Render.java
         statusText.setFill(Color.WHITE);
         gamePane.getChildren().add(statusText);
 
@@ -174,8 +188,8 @@ public class Render {
         gamePane.getChildren().remove(statusText);
     }
 
-    public void setGameManager(GameManager gameManager) {
-        this.gameManager = gameManager;
+    public void setGameManager(GameplayManager gameplayManager) {
+        this.gameplayManager = gameplayManager;
     }
 
     public void initializeUI(GameManager gameManager) {
