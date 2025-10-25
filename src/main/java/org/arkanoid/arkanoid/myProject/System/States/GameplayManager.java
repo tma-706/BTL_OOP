@@ -1,6 +1,7 @@
 package org.arkanoid.arkanoid.myProject.System.States;
 
 import javafx.animation.AnimationTimer;
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
 import org.arkanoid.arkanoid.myProject.GameRunner.Main;
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
@@ -15,6 +16,17 @@ import org.arkanoid.arkanoid.myProject.Models.Paddle;
 import org.arkanoid.arkanoid.myProject.Models.PowerUp;
 import org.arkanoid.arkanoid.myProject.Models.StrongBrick;
 
+=======
+import javafx.scene.Scene;
+import org.arkanoid.arkanoid.myProject.Models.*;
+import org.arkanoid.arkanoid.myProject.View.Render;
+import org.arkanoid.arkanoid.myProject.View.UI;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +37,12 @@ public class GameplayManager extends StatesManager {
     private final List<Brick> bricks = new ArrayList<>();
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
     private GameplayRenderer renderer;
+=======
+    private final Render renderer;
+    private  UI ui;
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     private final String[] maps = {"brick_1", "brick_2", "brick_3", "brick_4", "brick_5", "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"};
     private int currentMap = 0;
 
@@ -126,7 +143,7 @@ public class GameplayManager extends StatesManager {
         // Khi đang READY, bóng đứng yên
         ball.setVelocityX(0);
         ball.setVelocityY(0);
-        renderer.draw(ball);
+//        renderer.draw(ball);
         // Bắt đầu lăn sang phải từ giữa
         readyRollDir = 1;
     }
@@ -151,11 +168,12 @@ public class GameplayManager extends StatesManager {
         }
         ball.setX(nextX);
 
-        renderer.draw(paddle);
-        renderer.draw(ball);
+//        renderer.draw(paddle);
+//        renderer.draw(ball);
     }
 
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
 
     @Override
     public void handleInput () {
@@ -196,19 +214,72 @@ public class GameplayManager extends StatesManager {
           }
         }
                 break;
+=======
+    // Phương thức theo thiết kế: xử lý input vào
+    public void handleInput(String type, double x, double y) {
+        if ("mouseMove".equals(type)) {
+            if (gameState == GameState.RUNNING) {
+                paddle.moveTo((int) x);
+//                renderer.draw(paddle);
+            } else if (gameState == GameState.READY) {
+                // Khi READY: paddle di chuyển, bóng dính theo paddle
+                paddle.moveTo((int) x);
+//                renderer.draw(paddle);
+                //positionBallOnPaddle();
+            }
+        } else if ("mouseClick".equals(type)) {
+            if (gameState == GameState.READY) {
+                startGame();
+            }
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
         }
     }
 
     // Phương thức theo thiết kế: bắt đầu game
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
     public void startGameplay() {
         if (CurrentState.getGameState() != GameState.READY) return;
         CurrentState.setGameState(GameState.RUNNING);
         ball.setSpeed(2);
+=======
+    public void startGame() {
+        if (gameState != GameState.READY) return;
+        gameState = GameState.RUNNING;
+        ball.setSpeed(4);
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
         ball.setVelocityX(ball.getSpeed());
         ball.setVelocityY(-4);
         renderer.removeStatusText();
     }
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
+=======
+    // Bắt đầu vòng lặp game trong GameManager
+    public void startGameLoop() {
+        if (gameLoop != null) return;
+        gameLoop = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                // Trong trạng thái READY: giữ bóng dính paddle mỗi frame (không chờ mouse move)
+                if (gameState == GameState.READY) {
+                    animateBallOnPaddle();
+//                    renderer.draw(paddle);
+                    return;
+                }
+                updateGame();
+                drawAll();
+            }
+        };
+        gameLoop.start();
+    }
+
+    public void stopGameLoop() {
+        if (gameLoop != null) {
+            gameLoop.stop();
+            gameLoop = null;
+        }
+    }
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
 
     // Phương thức theo thiết kế: cập nhật mỗi frame
     @Override
@@ -220,7 +291,7 @@ public class GameplayManager extends StatesManager {
         for (int i = 0; i < powerUps.size(); i++) {
             PowerUp pu = powerUps.get(i);
             pu.update(); // cho rơi xuống tốc độ 2px/frame
-            renderer.draw(pu);
+//            renderer.draw(pu);
 
             // check va chạm với paddle
             if (paddle.checkCollision(pu)) {
@@ -236,6 +307,10 @@ public class GameplayManager extends StatesManager {
                 powerUps.remove(i);
                 renderer.remove(pu);
                 i--; // tránh skip phần tử
+
+                if (ui != null) {
+                    ui.onPowerUpActivated(pu);
+                }
             }
         }
 
@@ -248,6 +323,9 @@ public class GameplayManager extends StatesManager {
                 pu.tick(ball);
             }
             if (!pu.isActive()) {
+                if (ui != null) {
+                    ui.onPowerUpDeactivated(pu);
+                }
                 activePowerUps.remove(i);
                 i--;
             }
@@ -256,7 +334,7 @@ public class GameplayManager extends StatesManager {
         // Kiểm tra va chạm
         checkCollisions();
         // Vẽ
-        renderer.draw(ball);
+//        renderer.draw(ball);
     }
 
     // Phương thức theo thiết kế: kiểm tra và xử lý va chạm
@@ -265,8 +343,13 @@ public class GameplayManager extends StatesManager {
         if (ball.getX() <= 0) {
             ball.setX(0);
             ball.bounceX();
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
         } else if (ball.getX() + ball.getWidth() >= GameplayRenderer.WINDOW_WIDTH) {
             ball.setX(GameplayRenderer.WINDOW_WIDTH - ball.getWidth());
+=======
+        } else if (ball.getX() + ball.getWidth() >= Render.GAME_WIDTH) {
+            ball.setX(Render.GAME_WIDTH - ball.getWidth());
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
             ball.bounceX();
         }
         // Trần
@@ -317,37 +400,41 @@ public class GameplayManager extends StatesManager {
                             pu.setX(brick.getX());
                             pu.setY(brick.getY());
                             powerUps.add(pu);
-                            renderer.draw(pu); //vẽ powerup
+//                            renderer.draw(pu); //vẽ powerup
                         }
                     } //chỗ duới là nếu tìm được asset gạch vỡ thì dùng vì đây là đổi màu gạch th, ko đổi object
-                    else {
-                        javafx.scene.shape.Shape shape = renderer.getShape(brick);
-                        if (brick instanceof StrongBrick strong && strong.getHitPoints() == 1) {
-                            // StrongBrick còn 1 máu -> xanh lá
-                            if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-                        }
-                        else if (brick instanceof SuperStrongBrick superB) {
-                            if (superB.getHitPoints() == 3) {
-                                // còn 3 máu vẫn xanh biển (tím)
-                                if (shape != null) shape.setFill(javafx.scene.paint.Color.PURPLE);
-                            }
-                            else if (superB.getHitPoints() == 2) {
-                                // còn 2 máu -> cam/vàng như StrongBrick
-                                if (shape != null) shape.setFill(javafx.scene.paint.Color.ORANGE);
-                            }
-                            else if (superB.getHitPoints() == 1) {
-                                // còn 1 máu -> xanh lá như NormalBrick
-                                if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-                            }
-                        }
-                    }
+//                    else {
+//                        javafx.scene.shape.Shape shape = renderer.getShape(brick);
+//                        if (brick instanceof StrongBrick strong && strong.getHitPoints() == 1) {
+//                            // StrongBrick còn 1 máu -> xanh lá
+//                            if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
+//                        }
+//                        else if (brick instanceof SuperStrongBrick superB) {
+//                            if (superB.getHitPoints() == 3) {
+//                                // còn 3 máu vẫn xanh biển (tím)
+//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.PURPLE);
+//                            }
+//                            else if (superB.getHitPoints() == 2) {
+//                                // còn 2 máu -> cam/vàng như StrongBrick
+//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.ORANGE);
+//                            }
+//                            else if (superB.getHitPoints() == 1) {
+//                                // còn 1 máu -> xanh lá như NormalBrick
+//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
+//                            }
+//                        }
+//                    }
                 }
                 break;
             }
         }
 
         // Rơi khỏi đáy
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
         if (ball.getY() > GameplayRenderer.WINDOW_HEIGHT) {
+=======
+        if (ball.getY() > Render.GAME_HEIGHT) {
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
             lives--;
             if (lives > 0) {
                 // reset bóng + paddle
@@ -386,8 +473,13 @@ public class GameplayManager extends StatesManager {
         // load map tiếp theo
         initBricks(maps[currentMap]);
         positionBallOnPaddle();
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
         render();
         CurrentState.setGameState(GameState.READY);
+=======
+//        drawAll();
+        gameState = GameState.READY;
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     }
 
     // Phương thức theo thiết kế: kết thúc game
@@ -396,6 +488,7 @@ public class GameplayManager extends StatesManager {
         renderer.showGameOver();
     }
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
     public void render() {
         renderer.draw(paddle);
         renderer.draw(ball);
@@ -403,7 +496,22 @@ public class GameplayManager extends StatesManager {
             renderer.draw(brick);
         }
         // Nếu có PowerUp thì renderer.draw cho từng cái ở đây
+=======
+    public void drawAll() {
+        // DRAW IMAGES
+        renderer.clearImages();
+        renderer.drawImage(paddle);
+        renderer.drawImage(ball);
+        for (Brick brick : bricks) renderer.drawImage(brick);
+        for (PowerUp pu : powerUps) renderer.drawImage(pu);
+
+        // DRAW UI
+    //        scoreText.setText("Score: " + score);
+    //        livesText.setText("Lives: " + lives);
+    //        messageText.setText(state.equals("READY") ? "Click to start" : "");
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     }
+
 
     // Getter tiện dụng nếu cần hiển thị lên UI
     public int getScore() {
@@ -414,10 +522,30 @@ public class GameplayManager extends StatesManager {
         return lives;
     }
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
+=======
+    public int getCurrentMap() {
+        return currentMap;
+    }
+
+    public GameState getGameState() {
+        return gameState;
+    }
+
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
     public List<PowerUp> getPowerUps() {
         return powerUps;
     }
 
+<<<<<<< HEAD:src/main/java/org/arkanoid/arkanoid/myProject/System/States/GameplayManager.java
     @Override
     public void dispose() {}
+=======
+    // Setter UI
+    public void setUI(UI ui) {
+        this.ui = ui;
+    }
+
+
+>>>>>>> main:src/main/java/org/arkanoid/arkanoid/myProject/Controller/GameManager.java
 }

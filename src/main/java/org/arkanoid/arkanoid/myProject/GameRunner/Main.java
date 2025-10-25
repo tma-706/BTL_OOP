@@ -35,6 +35,7 @@ public class Main extends Application {
     }
 
     @Override
+<<<<<<< HEAD
     public void start(Stage primaryStage) throws Exception {
         Main.primaryStage = primaryStage;
 
@@ -43,6 +44,20 @@ public class Main extends Application {
 
         startGameLoop();
         Scene scene = gameWorldManager.getActiveScene();
+=======
+    public void start(Stage primaryStage) {
+        Render renderer = new Render();
+        Paddle paddle = new Paddle(350, 632, 100, 38);
+        Ball ball = new Ball(400, 600, 20, 20);
+        GameManager gameManager = new GameManager(paddle, ball, renderer);
+
+        renderer.setGameManager(gameManager);
+        renderer.initializeUI(gameManager);
+
+//        renderer.gameLayer.getChildren().add(renderer.gamePane);
+        Scene scene = new Scene(renderer.root, 850, 700);
+        scene.setFill(Color.BLACK);
+>>>>>>> main
 
         gameWorldManager.setActiveScene(scene);
         gameWorldManager.SetPrimaryInputHandling(gameWorldManager.getActiveScene());
@@ -52,6 +67,13 @@ public class Main extends Application {
         primaryStage.setTitle("Arkanoid Game");
         primaryStage.show();
 
+<<<<<<< HEAD
+=======
+        gameManager.setupMouseControl(scene);
+        gameManager.drawAll();
+//        renderer.drawEverything();
+        gameManager.startGameLoop(); // vòng lặp chạy trong GameManager
+>>>>>>> main
     }
 
     public static void main(String[] args) {
