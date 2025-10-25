@@ -12,8 +12,8 @@ module org.arkanoid.arkanoid {
     exports org.arkanoid.arkanoid.myProject.View; // Export package View
     exports org.arkanoid.arkanoid.myProject.Models;
     exports org.arkanoid.arkanoid.myProject.System;
-    exports org.arkanoid.arkanoid.myProject.System.States;
-    opens org.arkanoid.arkanoid.myProject.System.States to javafx.fxml;
-    exports org.arkanoid.arkanoid.myProject.System.States.Menu;
-    opens org.arkanoid.arkanoid.myProject.System.States.Menu to javafx.fxml;// Export package Models nếu cần
+    exports org.arkanoid.arkanoid.myProject.System.Controller;
+    opens org.arkanoid.arkanoid.myProject.System.Controller to javafx.fxml;
+    exports org.arkanoid.arkanoid.myProject.System.Controller.Menu;
+    opens org.arkanoid.arkanoid.myProject.System.Controller.Menu to javafx.fxml;// Export package Models nếu cần
 }

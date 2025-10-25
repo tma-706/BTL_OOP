@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.States;
+package org.arkanoid.arkanoid.myProject.System.Controller;
 
 public enum GameState {
     READY,

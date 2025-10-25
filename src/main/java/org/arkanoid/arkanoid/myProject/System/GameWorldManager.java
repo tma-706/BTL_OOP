@@ -1,16 +1,13 @@
 package org.arkanoid.arkanoid.myProject.System;
 import javafx.scene.Scene;
-import javafx.stage.Stage;
-import org.arkanoid.arkanoid.myProject.System.States.CurrentState;
-import org.arkanoid.arkanoid.myProject.System.States.GameState;
-import org.arkanoid.arkanoid.myProject.System.States.GameplayManager;
-import org.arkanoid.arkanoid.myProject.System.States.Menu.MenuManager;
-
-import java.util.Stack;
+import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
+import org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuManager;
 
 
 public class GameWorldManager  {
-    public GameplayManager gameplayManager;
+    public GameManager gameManager;
     private MenuManager menu;
     private Scene scene;
     private GameState currentState;
@@ -36,10 +33,10 @@ public class GameWorldManager  {
 
 
     public void initGameplayManager () {
-    if (gameplayManager == null) {
-      gameplayManager = new GameplayManager();
-      gameplayManager.init();
-      gameplayScene = new Scene(gameplayManager.getRenderer().gamePane, 700, 700);
+    if (gameManager == null) {
+      gameManager = new GameManager();
+      gameManager.init();
+      gameplayScene = new Scene(gameManager.getRenderer().gamePane, 700, 700);
       gameplayScene.setFill(javafx.scene.paint.Color.BLACK);
         }
         // Start the GameplayManager's own game loop
@@ -83,14 +80,14 @@ public class GameWorldManager  {
         }
     switch (state) {
         case READY:
-          gameplayManager.handleInput();
-          gameplayManager.render();
-          gameplayManager.animateBallOnPaddle();
+          gameManager.handleInput();
+          gameManager.render();
+          gameManager.animateBallOnPaddle();
           break;
           case RUNNING:
-              gameplayManager.handleInput();
-              gameplayManager.update();
-              gameplayManager.render();
+              gameManager.handleInput();
+              gameManager.update();
+              gameManager.render();
               break;
           case MENU:
               break;

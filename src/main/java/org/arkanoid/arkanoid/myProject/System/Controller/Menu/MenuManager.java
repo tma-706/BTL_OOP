@@ -1,10 +1,10 @@
-package org.arkanoid.arkanoid.myProject.System.States.Menu;
+package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import org.arkanoid.arkanoid.myProject.System.States.GameState;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 
 import java.io.IOException;
 

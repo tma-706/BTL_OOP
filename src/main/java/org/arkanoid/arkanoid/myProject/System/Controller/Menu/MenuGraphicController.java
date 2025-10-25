@@ -1,9 +1,9 @@
-package org.arkanoid.arkanoid.myProject.System.States.Menu;
+package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import org.arkanoid.arkanoid.myProject.System.States.CurrentState;
-import org.arkanoid.arkanoid.myProject.System.States.GameState;
+import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 
 public class MenuGraphicController {
     @FXML

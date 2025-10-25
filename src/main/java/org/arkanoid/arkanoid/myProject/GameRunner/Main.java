@@ -5,10 +5,6 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.arkanoid.arkanoid.myProject.System.GameWorldManager;
-import org.arkanoid.arkanoid.myProject.System.States.CurrentState;
-import org.arkanoid.arkanoid.myProject.System.States.GameState;
-import org.arkanoid.arkanoid.myProject.View.GameplayRenderer;
-import javafx.scene.paint.Color;
 
 public class Main extends Application {
 

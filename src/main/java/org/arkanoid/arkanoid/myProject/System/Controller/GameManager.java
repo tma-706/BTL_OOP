@@ -1,11 +1,9 @@
-package org.arkanoid.arkanoid.myProject.System.States;
+package org.arkanoid.arkanoid.myProject.System.Controller;
 
-import javafx.animation.AnimationTimer;
-import org.arkanoid.arkanoid.myProject.GameRunner.Main;
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
-import org.arkanoid.arkanoid.myProject.View.GameplayRenderer;
+import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.io.*;
 import org.arkanoid.arkanoid.myProject.Models.Ball;
@@ -18,14 +16,14 @@ import org.arkanoid.arkanoid.myProject.Models.StrongBrick;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GameplayManager extends StatesManager {
+public class GameManager extends StatesManager {
 
     private Paddle paddle;
     private Ball ball;
     private final List<Brick> bricks = new ArrayList<>();
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
-    private GameplayRenderer renderer;
+    private Render renderer;
     private final String[] maps = {"brick_1", "brick_2", "brick_3", "brick_4", "brick_5", "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"};
     private int currentMap = 0;
 
@@ -48,10 +46,10 @@ public class GameplayManager extends StatesManager {
     }
 
     private void initRenderer () {
-        this.renderer = new GameplayRenderer();
+        this.renderer = new Render();
     }
 
-    public GameplayRenderer getRenderer(){
+    public Render getRenderer(){
         return renderer;
     }
 
@@ -265,8 +263,8 @@ public class GameplayManager extends StatesManager {
         if (ball.getX() <= 0) {
             ball.setX(0);
             ball.bounceX();
-        } else if (ball.getX() + ball.getWidth() >= GameplayRenderer.WINDOW_WIDTH) {
-            ball.setX(GameplayRenderer.WINDOW_WIDTH - ball.getWidth());
+        } else if (ball.getX() + ball.getWidth() >= Render.WINDOW_WIDTH) {
+            ball.setX(Render.WINDOW_WIDTH - ball.getWidth());
             ball.bounceX();
         }
         // Trần
@@ -347,7 +345,7 @@ public class GameplayManager extends StatesManager {
         }
 
         // Rơi khỏi đáy
-        if (ball.getY() > GameplayRenderer.WINDOW_HEIGHT) {
+        if (ball.getY() > Render.WINDOW_HEIGHT) {
             lives--;
             if (lives > 0) {
                 // reset bóng + paddle
