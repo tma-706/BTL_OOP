@@ -1,18 +1,17 @@
 package org.arkanoid.arkanoid.myProject.System.Controller;
 
+import javafx.animation.AnimationTimer;
+import javafx.scene.Scene;
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
 import org.arkanoid.arkanoid.myProject.View.Render;
+import org.arkanoid.arkanoid.myProject.View.UI;
 
-import java.io.*;
-import org.arkanoid.arkanoid.myProject.Models.Ball;
-import org.arkanoid.arkanoid.myProject.Models.Brick;
-import org.arkanoid.arkanoid.myProject.Models.NormalBrick;
-import org.arkanoid.arkanoid.myProject.Models.Paddle;
-import org.arkanoid.arkanoid.myProject.Models.PowerUp;
-import org.arkanoid.arkanoid.myProject.Models.StrongBrick;
-
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +23,7 @@ public class GameManager extends StatesManager {
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
     private Render renderer;
+    private  UI ui;
     private final String[] maps = {"brick_1", "brick_2", "brick_3", "brick_4", "brick_5", "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"};
     private int currentMap = 0;
 
@@ -122,7 +122,7 @@ public class GameManager extends StatesManager {
         // Khi đang READY, bóng đứng yên
         ball.setVelocityX(0);
         ball.setVelocityY(0);
-        renderer.draw(ball);
+//        renderer.draw(ball);
         // Bắt đầu lăn sang phải từ giữa
         readyRollDir = 1;
     }
@@ -147,8 +147,8 @@ public class GameManager extends StatesManager {
         }
         ball.setX(nextX);
 
-        renderer.draw(paddle);
-        renderer.draw(ball);
+//        renderer.draw(paddle);
+//        renderer.draw(ball);
     }
 
 
@@ -216,7 +216,7 @@ public class GameManager extends StatesManager {
         for (int i = 0; i < powerUps.size(); i++) {
             PowerUp pu = powerUps.get(i);
             pu.update(); // cho rơi xuống tốc độ 2px/frame
-            renderer.draw(pu);
+//            renderer.draw(pu);
 
             // check va chạm với paddle
             if (paddle.checkCollision(pu)) {
@@ -232,6 +232,10 @@ public class GameManager extends StatesManager {
                 powerUps.remove(i);
                 renderer.remove(pu);
                 i--; // tránh skip phần tử
+
+                if (ui != null) {
+                    ui.onPowerUpActivated(pu);
+                }
             }
         }
 
@@ -244,6 +248,9 @@ public class GameManager extends StatesManager {
                 pu.tick(ball);
             }
             if (!pu.isActive()) {
+                if (ui != null) {
+                    ui.onPowerUpDeactivated(pu);
+                }
                 activePowerUps.remove(i);
                 i--;
             }
@@ -252,7 +259,7 @@ public class GameManager extends StatesManager {
         // Kiểm tra va chạm
         checkCollisions();
         // Vẽ
-        renderer.draw(ball);
+//        renderer.draw(ball);
     }
 
     // Phương thức theo thiết kế: kiểm tra và xử lý va chạm
@@ -313,30 +320,30 @@ public class GameManager extends StatesManager {
                             pu.setX(brick.getX());
                             pu.setY(brick.getY());
                             powerUps.add(pu);
-                            renderer.draw(pu); //vẽ powerup
+//                            renderer.draw(pu); //vẽ powerup
                         }
                     } //chỗ duới là nếu tìm được asset gạch vỡ thì dùng vì đây là đổi màu gạch th, ko đổi object
-                    else {
-                        javafx.scene.shape.Shape shape = renderer.getShape(brick);
-                        if (brick instanceof StrongBrick strong && strong.getHitPoints() == 1) {
-                            // StrongBrick còn 1 máu -> xanh lá
-                            if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-                        }
-                        else if (brick instanceof SuperStrongBrick superB) {
-                            if (superB.getHitPoints() == 3) {
-                                // còn 3 máu vẫn xanh biển (tím)
-                                if (shape != null) shape.setFill(javafx.scene.paint.Color.PURPLE);
-                            }
-                            else if (superB.getHitPoints() == 2) {
-                                // còn 2 máu -> cam/vàng như StrongBrick
-                                if (shape != null) shape.setFill(javafx.scene.paint.Color.ORANGE);
-                            }
-                            else if (superB.getHitPoints() == 1) {
-                                // còn 1 máu -> xanh lá như NormalBrick
-                                if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-                            }
-                        }
-                    }
+//                    else {
+//                        javafx.scene.shape.Shape shape = renderer.getShape(brick);
+//                        if (brick instanceof StrongBrick strong && strong.getHitPoints() == 1) {
+//                            // StrongBrick còn 1 máu -> xanh lá
+//                            if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
+//                        }
+//                        else if (brick instanceof SuperStrongBrick superB) {
+//                            if (superB.getHitPoints() == 3) {
+//                                // còn 3 máu vẫn xanh biển (tím)
+//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.PURPLE);
+//                            }
+//                            else if (superB.getHitPoints() == 2) {
+//                                // còn 2 máu -> cam/vàng như StrongBrick
+//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.ORANGE);
+//                            }
+//                            else if (superB.getHitPoints() == 1) {
+//                                // còn 1 máu -> xanh lá như NormalBrick
+//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
+//                            }
+//                        }
+//                    }
                 }
                 break;
             }
@@ -393,13 +400,19 @@ public class GameManager extends StatesManager {
     }
 
     public void drawAll() {
-        renderer.draw(paddle);
-        renderer.draw(ball);
-        for (Brick brick : bricks) {
-            renderer.draw(brick);
-        }
-        // Nếu có PowerUp thì renderer.draw cho từng cái ở đây
+        // DRAW IMAGES
+        renderer.clearImages();
+        renderer.drawImage(paddle);
+        renderer.drawImage(ball);
+        for (Brick brick : bricks) renderer.drawImage(brick);
+        for (PowerUp pu : powerUps) renderer.drawImage(pu);
+
+        // DRAW UI
+    //        scoreText.setText("Score: " + score);
+    //        livesText.setText("Lives: " + lives);
+    //        messageText.setText(state.equals("READY") ? "Click to start" : "");
     }
+
 
     // Getter tiện dụng nếu cần hiển thị lên UI
     public int getScore() {
@@ -410,9 +423,20 @@ public class GameManager extends StatesManager {
         return lives;
     }
 
+    public int getCurrentMap() {
+        return currentMap;
+    }
+
     public List<PowerUp> getPowerUps() {
         return powerUps;
     }
+
+    // Setter UI
+    public void setUI(UI ui) {
+        this.ui = ui;
+    }
+
+
 
     @Override
     public void dispose() {}
