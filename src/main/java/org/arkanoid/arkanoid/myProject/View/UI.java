@@ -11,7 +11,7 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
-import org.arkanoid.arkanoid.myProject.Controller.GameManager;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.View.Render;
 

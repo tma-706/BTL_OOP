@@ -5,10 +5,6 @@ import java.util.List;
 import javafx.scene.image.WritableImage;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
@@ -40,7 +36,7 @@ public class Render {
 
     public HBox root = new HBox();
     private StackPane gameLayer = new StackPane();
-    private Pane gamePane = new Pane();
+    public Pane gamePane = new Pane();
 //    private VBox statusBar = new VBox();
     private UI ui ;
 
@@ -76,7 +72,6 @@ public class Render {
         statusText.setY((double) GAME_HEIGHT / 2);
         statusText.setFill(Color.WHITE);
         gamePane.getChildren().add(statusText);
-    }
 
         gameLayer.getChildren().add(gamePane);
     }
