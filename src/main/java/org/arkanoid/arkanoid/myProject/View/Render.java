@@ -72,7 +72,6 @@ public class Render {
         statusText.setY((double) GAME_HEIGHT / 2);
         statusText.setFill(Color.WHITE);
         gamePane.getChildren().add(statusText);
-    }
 
         gameLayer.getChildren().add(gamePane);
     }
