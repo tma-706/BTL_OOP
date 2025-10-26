@@ -1,37 +1,50 @@
 package org.arkanoid.arkanoid.myProject.GameRunner;
 
+import javafx.animation.AnimationTimer;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import org.arkanoid.arkanoid.myProject.Models.Ball;
-import org.arkanoid.arkanoid.myProject.Models.Paddle;
-import org.arkanoid.arkanoid.myProject.View.Render;
-import org.arkanoid.arkanoid.myProject.Controller.GameManager;
-import javafx.scene.paint.Color;
+import org.arkanoid.arkanoid.myProject.System.GameWorldManager;
 
 public class Main extends Application {
+
+    private static AnimationTimer gameLoop;
+    private static GameWorldManager gameWorldManager;
+    private static Stage primaryStage;
+
+    public void startGameLoop() {
+        if (gameLoop != null) return;
+        gameLoop =
+                new AnimationTimer() {
+                    @Override
+                    public void handle(long now) {
+                        gameWorldManager.updateGameWorld();
+                        Scene newScene = gameWorldManager.getActiveScene();
+
+                        //Change scene if necessary
+                        if (primaryStage.getScene() != newScene && newScene != null) {
+                            primaryStage.setScene(newScene);
+                        }
+                    }
+                };
+        gameLoop.start();
+    }
+
     @Override
-    public void start(Stage primaryStage) {
-        Render renderer = new Render();
-        Paddle paddle = new Paddle(350, 632, 100, 38);
-        Ball ball = new Ball(400, 600, 20, 20);
-        GameManager gameManager = new GameManager(paddle, ball, renderer);
+    public void start(Stage primaryStage) throws Exception {
+        Main.primaryStage = primaryStage;
 
-        renderer.setGameManager(gameManager);
-        renderer.initializeUI(gameManager);
+        //init game world
+        gameWorldManager = new GameWorldManager();
 
-//        renderer.gameLayer.getChildren().add(renderer.gamePane);
-        Scene scene = new Scene(renderer.root, 850, 700);
-        scene.setFill(Color.BLACK);
+        gameWorldManager.switchToMenu();
+        gameWorldManager.SetPrimaryInputHandling(gameWorldManager.getActiveScene());
 
-        primaryStage.setScene(scene);
+        startGameLoop();
+        primaryStage.setScene(gameWorldManager.getActiveScene());
         primaryStage.setTitle("Arkanoid Game");
         primaryStage.show();
 
-        gameManager.setupMouseControl(scene);
-        gameManager.drawAll();
-//        renderer.drawEverything();
-        gameManager.startGameLoop(); // vòng lặp chạy trong GameManager
     }
 
     public static void main(String[] args) {
