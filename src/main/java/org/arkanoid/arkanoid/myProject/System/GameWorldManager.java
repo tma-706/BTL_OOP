@@ -81,13 +81,13 @@ public class GameWorldManager  {
     switch (state) {
         case READY:
           gameManager.handleInput();
-          gameManager.render();
+          gameManager.drawAll();
           gameManager.animateBallOnPaddle();
           break;
           case RUNNING:
               gameManager.handleInput();
               gameManager.update();
-              gameManager.render();
+              gameManager.drawAll();
               break;
           case MENU:
               break;

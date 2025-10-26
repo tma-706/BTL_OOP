@@ -61,8 +61,6 @@ public class GameManager extends StatesManager {
 
         initBricks(maps[currentMap]); // load map đầu tiên
         positionBallOnPaddle();
-        animateBallOnPaddle();
-        renderer.draw(paddle);
     }
 
     private void initBricks(String mapFile) {
@@ -263,8 +261,8 @@ public class GameManager extends StatesManager {
         if (ball.getX() <= 0) {
             ball.setX(0);
             ball.bounceX();
-        } else if (ball.getX() + ball.getWidth() >= Render.WINDOW_WIDTH) {
-            ball.setX(Render.WINDOW_WIDTH - ball.getWidth());
+        } else if (ball.getX() + ball.getWidth() >= Render.GAME_WIDTH) {
+            ball.setX(Render.GAME_WIDTH - ball.getWidth());
             ball.bounceX();
         }
         // Trần
@@ -345,7 +343,7 @@ public class GameManager extends StatesManager {
         }
 
         // Rơi khỏi đáy
-        if (ball.getY() > Render.WINDOW_HEIGHT) {
+        if (ball.getY() > Render.GAME_HEIGHT) {
             lives--;
             if (lives > 0) {
                 // reset bóng + paddle
@@ -384,7 +382,7 @@ public class GameManager extends StatesManager {
         // load map tiếp theo
         initBricks(maps[currentMap]);
         positionBallOnPaddle();
-        render();
+        drawAll();
         CurrentState.setGameState(GameState.READY);
     }
 
@@ -394,7 +392,7 @@ public class GameManager extends StatesManager {
         renderer.showGameOver();
     }
 
-    public void render() {
+    public void drawAll() {
         renderer.draw(paddle);
         renderer.draw(ball);
         for (Brick brick : bricks) {

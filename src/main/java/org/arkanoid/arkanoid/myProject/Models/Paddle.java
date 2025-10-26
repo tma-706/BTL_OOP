@@ -45,7 +45,7 @@ public class Paddle extends MovableObject {
         // Giữ giữa chuột
         int targetX = newX - (getWidth() / 2);
         // Kẹp trong biên trái/phải của cửa sổ
-        int maxX = Render.WINDOW_WIDTH - getWidth();
+        int maxX = Render.GAME_WIDTH - getWidth();
         if (targetX < 0) targetX = 0;
         if (targetX > maxX) targetX = maxX;
         setX(targetX);
@@ -60,7 +60,7 @@ public class Paddle extends MovableObject {
     public void update() {
         super.update();
         // Kẹp một lần nữa để an toàn nếu dùng velocity di chuyển
-        int maxX = Render.WINDOW_WIDTH - getWidth();
+        int maxX = Render.GAME_WIDTH - getWidth();
         if (getX() < 0) setX(0);
         if (getX() > maxX) setX(maxX);
         setVelocityX(0);

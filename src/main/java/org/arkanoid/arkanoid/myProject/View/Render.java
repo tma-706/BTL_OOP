@@ -10,8 +10,8 @@ import org.arkanoid.arkanoid.myProject.Models.*;
 
 public class Render {
     public Pane gamePane = new Pane();
-    public static final int WINDOW_WIDTH = 700;
-    public static final int WINDOW_HEIGHT = 700;
+    public static final int GAME_WIDTH = 720;
+    public static final int GAME_HEIGHT = 700;
 
     private static final java.util.HashMap<GameObject, javafx.scene.shape.Shape> shapes = new java.util.HashMap<>();
 
@@ -21,8 +21,8 @@ public class Render {
 
     public Render() {
         gamePane.setStyle("-fx-background-color: black;");
-        statusText.setX((double) WINDOW_WIDTH / 2 - 100);
-        statusText.setY((double) WINDOW_HEIGHT / 2);
+        statusText.setX((double) GAME_WIDTH / 2 - 100);
+        statusText.setY((double) GAME_HEIGHT / 2);
         statusText.setFill(Color.WHITE);
         gamePane.getChildren().add(statusText);
     }
