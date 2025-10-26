@@ -58,6 +58,7 @@ public class GameManager extends StatesManager {
         initPaddle();
         initBall();
         initRenderer();
+        renderer.initializeUI(this);
 
         initBricks(maps[currentMap]); // load map đầu tiên
         positionBallOnPaddle();
@@ -161,7 +162,7 @@ public class GameManager extends StatesManager {
             case RUNNING :
                 if (InputHandler.getInstance().isMouseMoved() && CurrentState.getGameState() == GameState.RUNNING) {
                   paddle.moveTo((int) InputHandler.getInstance().getMouseX());
-                  renderer.draw(paddle);
+                  //renderer.draw(paddle);
         }
                 //check if there are any key pressed
                 else if (InputHandler.getInstance().isAnyKeyPressed() && CurrentState.getGameState() == GameState.RUNNING) {
@@ -176,7 +177,7 @@ public class GameManager extends StatesManager {
                 //check and handle mouse move
                 if (InputHandler.getInstance().isMouseMoved() && CurrentState.getGameState() == GameState.READY) {
                     paddle.moveTo((int) InputHandler.getInstance().getMouseX());
-                    renderer.draw(paddle);
+                    //renderer.draw(paddle);
                 }
 
                 //check and handle mouse click

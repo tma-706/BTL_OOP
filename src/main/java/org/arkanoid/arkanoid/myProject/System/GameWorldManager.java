@@ -36,8 +36,9 @@ public class GameWorldManager  {
     if (gameManager == null) {
       gameManager = new GameManager();
       gameManager.init();
-      gameplayScene = new Scene(gameManager.getRenderer().gamePane, 700, 700);
+      gameplayScene = new Scene(gameManager.getRenderer().root, 850, 700);
       gameplayScene.setFill(javafx.scene.paint.Color.BLACK);
+
         }
         // Start the GameplayManager's own game loop
     }
