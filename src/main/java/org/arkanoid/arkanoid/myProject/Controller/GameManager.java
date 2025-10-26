@@ -161,9 +161,9 @@ public class GameManager {
     public void startGame() {
         if (gameState != GameState.READY) return;
         gameState = GameState.RUNNING;
-        ball.setSpeed(4);
+        ball.setSpeed(1);
         ball.setVelocityX(ball.getSpeed());
-        ball.setVelocityY(-4);
+        ball.setVelocityY(-2);
         renderer.removeStatusText();
     }
 
@@ -176,7 +176,7 @@ public class GameManager {
                 // Trong trạng thái READY: giữ bóng dính paddle mỗi frame (không chờ mouse move)
                 if (gameState == GameState.READY) {
                     animateBallOnPaddle();
-//                    renderer.draw(paddle);
+                    drawAll();
                     return;
                 }
                 updateGame();
@@ -275,20 +275,6 @@ public class GameManager {
             if (ball.checkCollision(brick)) {
                 brick.takeHit();
                 ball.bounceOff(brick);
-
-                //(dùng nếu ko tìm thấy asset gạch vỡ, cái này đổi object) nếu ko dùng thì xóa nhé
-                // Đập lần đầu: chuyển StrongBrick thành NormalBrick
-//                if (brick instanceof StrongBrick && brick.getHitPoints() == 1) {
-//                    Brick normal = new NormalBrick(brick.getX(), brick.getY(), brick.getWidth(), brick.getHeight());
-//                    normal.setHitPoints(1);
-//
-//                    // Thay trong list bricks
-//                    bricks.set(i, normal);
-//
-//                    renderer.remove(brick);   // xoá hình cũ
-//                    renderer.draw(normal);    // vẽ hình mới
-//                }
-
                 // chỉ remove nếu brick có thể vỡ
                 if (!(brick instanceof UnbreakableBrick)) {
                     if (brick.isDestroyed()) {
@@ -308,28 +294,7 @@ public class GameManager {
                             powerUps.add(pu);
 //                            renderer.draw(pu); //vẽ powerup
                         }
-                    } //chỗ duới là nếu tìm được asset gạch vỡ thì dùng vì đây là đổi màu gạch th, ko đổi object
-//                    else {
-//                        javafx.scene.shape.Shape shape = renderer.getShape(brick);
-//                        if (brick instanceof StrongBrick strong && strong.getHitPoints() == 1) {
-//                            // StrongBrick còn 1 máu -> xanh lá
-//                            if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-//                        }
-//                        else if (brick instanceof SuperStrongBrick superB) {
-//                            if (superB.getHitPoints() == 3) {
-//                                // còn 3 máu vẫn xanh biển (tím)
-//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.PURPLE);
-//                            }
-//                            else if (superB.getHitPoints() == 2) {
-//                                // còn 2 máu -> cam/vàng như StrongBrick
-//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.ORANGE);
-//                            }
-//                            else if (superB.getHitPoints() == 1) {
-//                                // còn 1 máu -> xanh lá như NormalBrick
-//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-//                            }
-//                        }
-//                    }
+                    }
                 }
                 break;
             }
@@ -356,6 +321,9 @@ public class GameManager {
             }
         }
         if (!hasBreakable) {
+            for (Brick b : bricks) {
+                renderer.remove(b);
+            }
             nextMap();
         }
     }

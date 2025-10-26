@@ -19,9 +19,7 @@ public class Main extends Application {
 
         renderer.setGameManager(gameManager);
         renderer.initializeUI(gameManager);
-
-//        renderer.gameLayer.getChildren().add(renderer.gamePane);
-        Scene scene = new Scene(renderer.root, 850, 700);
+        Scene scene = new Scene(renderer.root, renderer.GAME_WIDTH + renderer.STATUS_WIDTH, renderer.GAME_HEIGHT);
         scene.setFill(Color.BLACK);
 
         primaryStage.setScene(scene);
