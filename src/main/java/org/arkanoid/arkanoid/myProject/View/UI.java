@@ -45,7 +45,7 @@ public class UI {
 
         statusBar = new VBox(12);
         statusBar.setPrefWidth(Render.STATUS_WIDTH);
-        statusBar.setStyle("-fx-background-color: #1a1a1a; -fx-padding: 0; -fx-border-color: #333; -fx-border-width: 0 0 0 2;");
+        statusBar.setStyle("-fx-background-color: #1a1a1a; -fx-padding: 15; -fx-border-color: #333; -fx-border-width: 0 0 0 2;");
         statusBar.setAlignment(Pos.TOP_CENTER);
 
         // === TITLE ===

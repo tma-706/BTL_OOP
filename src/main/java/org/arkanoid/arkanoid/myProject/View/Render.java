@@ -20,7 +20,7 @@ public class Render {
 
     public static final int GAME_WIDTH = 720;
     public static final int GAME_HEIGHT = 700;
-    public static final int STATUS_WIDTH = 170;
+    public static final int STATUS_WIDTH = 130;
 
     Image bgImage = loadImage("bg2.jpg");
 
@@ -70,12 +70,13 @@ public class Render {
     }
 
     private void setupGameLayer() {
-        gameLayer.setPrefSize(GAME_WIDTH, GAME_HEIGHT);
+        gameLayer.setPrefSize(720, 700);
 
         statusText.setX((double) GAME_WIDTH / 2 - 100);
         statusText.setY((double) GAME_HEIGHT / 2);
         statusText.setFill(Color.WHITE);
         gamePane.getChildren().add(statusText);
+    }
 
         gameLayer.getChildren().add(gamePane);
     }
