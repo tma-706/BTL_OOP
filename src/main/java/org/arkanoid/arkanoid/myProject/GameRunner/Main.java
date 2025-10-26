@@ -37,13 +37,10 @@ public class Main extends Application {
         //init game world
         gameWorldManager = new GameWorldManager();
 
-        startGameLoop();
-        Scene scene = gameWorldManager.getActiveScene();
-
-        gameWorldManager.setActiveScene(scene);
+        gameWorldManager.switchToMenu();
         gameWorldManager.SetPrimaryInputHandling(gameWorldManager.getActiveScene());
 
-
+        startGameLoop();
         primaryStage.setScene(gameWorldManager.getActiveScene());
         primaryStage.setTitle("Arkanoid Game");
         primaryStage.show();
