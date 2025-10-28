@@ -5,7 +5,7 @@ public class FastBallPowerUp extends PowerUp {
     private int oldVelocityY;
 
     public FastBallPowerUp(int x, int y) {
-        super(x, y, 50, 50);
+        super(x, y, 50, 61);
         this.type = "FastBall";
         this.duration = 600;
     }

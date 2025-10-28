@@ -19,6 +19,7 @@ public class GameManager extends StatesManager {
     private Paddle paddle;
     private Ball ball;
     private final List<Brick> bricks = new ArrayList<>();
+    private final List<Bullet> bullets = new ArrayList<>();
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
     private Render renderer;
@@ -223,17 +224,15 @@ public class GameManager extends StatesManager {
 
     }
 
-
     // Phương thức theo thiết kế: bắt đầu game
     public void startGameplay() {
         if (CurrentState.getGameState() != GameState.READY) return;
         CurrentState.setGameState(GameState.RUNNING);
-        ball.setSpeed(1);
+        ball.setSpeed(5);
         ball.setVelocityX(ball.getSpeed());
         ball.setVelocityY(-2);
         renderer.removeStatusText();
     }
-
 
     // Phương thức theo thiết kế: cập nhật mỗi frame
     @Override
@@ -253,6 +252,8 @@ public class GameManager extends StatesManager {
                     pu.activate(paddle); // áp hiệu ứng lên paddle
                 } else if (pu instanceof FastBallPowerUp) {
                     pu.activate(ball);     // tác động lên Ball
+                } else if (pu instanceof LaserPowerUp) {
+                    pu.activate(paddle);   // tác động lên paddle để bắn
                 }
                 // thêm vào danh sách đang active
                 activePowerUps.add(pu);
@@ -274,6 +275,10 @@ public class GameManager extends StatesManager {
                 pu.tick(paddle);
             } else if (pu instanceof FastBallPowerUp) {
                 pu.tick(ball);
+            } else if (pu instanceof LaserPowerUp laser) {
+                pu.tick(paddle);
+                bullets.addAll(laser.getBullets());
+                laser.clearBullets();
             }
             if (!pu.isActive()) {
                 if (ui != null) {
@@ -318,19 +323,6 @@ public class GameManager extends StatesManager {
                 brick.takeHit();
                 ball.bounceOff(brick);
 
-                //(dùng nếu ko tìm thấy asset gạch vỡ, cái này đổi object) nếu ko dùng thì xóa nhé
-                // Đập lần đầu: chuyển StrongBrick thành NormalBrick
-//                if (brick instanceof StrongBrick && brick.getHitPoints() == 1) {
-//                    Brick normal = new NormalBrick(brick.getX(), brick.getY(), brick.getWidth(), brick.getHeight());
-//                    normal.setHitPoints(1);
-//
-//                    // Thay trong list bricks
-//                    bricks.set(i, normal);
-//
-//                    renderer.remove(brick);   // xoá hình cũ
-//                    renderer.draw(normal);    // vẽ hình mới
-//                }
-
                 // chỉ remove nếu brick có thể vỡ
                 if (!(brick instanceof UnbreakableBrick)) {
                     if (brick.isDestroyed()) {
@@ -340,46 +332,70 @@ public class GameManager extends StatesManager {
                         //spawn random xác suất 0.1 cho power up nếu gạch vỡ
                         if (Math.random() < 0.1) {
                             PowerUp pu;
-                            if (Math.random() < 0.5) {
+                            double r = Math.random();
+                            if (r < 0.33) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("FastBallPowerUp");
-                            } else {
+                            } else if (r < 0.66) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("ExpandPaddlePowerUp");
+                            } else {
+                                pu = (PowerUp) GameObjectFactory.createGameObject("LaserPowerUp");
                             }
                             pu.setX(brick.getX());
                             pu.setY(brick.getY());
                             powerUps.add(pu);
 //                            renderer.draw(pu); //vẽ powerup
                         }
-                    } //chỗ duới là nếu tìm được asset gạch vỡ thì dùng vì đây là đổi màu gạch th, ko đổi object
-//                    else {
-//                        javafx.scene.shape.Shape shape = renderer.getShape(brick);
-//                        if (brick instanceof StrongBrick strong && strong.getHitPoints() == 1) {
-//                            // StrongBrick còn 1 máu -> xanh lá
-//                            if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-//                        }
-//                        else if (brick instanceof SuperStrongBrick superB) {
-//                            if (superB.getHitPoints() == 3) {
-//                                // còn 3 máu vẫn xanh biển (tím)
-//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.PURPLE);
-//                            }
-//                            else if (superB.getHitPoints() == 2) {
-//                                // còn 2 máu -> cam/vàng như StrongBrick
-//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.ORANGE);
-//                            }
-//                            else if (superB.getHitPoints() == 1) {
-//                                // còn 1 máu -> xanh lá như NormalBrick
-//                                if (shape != null) shape.setFill(javafx.scene.paint.Color.GREEN);
-//                            }
-//                        }
-//                    }
+                    }
                 }
                 break;
+            }
+        }
+
+        // Bullet - Brick collision
+        for (Bullet bullet : new ArrayList<>(bullets)) {
+            bullet.update();
+
+            boolean hitBrick = false;
+            for (Brick brick : new ArrayList<>(bricks)) {
+                if (bullet.checkCollision(brick)) {
+                    brick.takeHit();
+                    renderer.remove(bullet);
+                    bullets.remove(bullet);
+                    hitBrick = true;
+
+                    if (!(brick instanceof UnbreakableBrick) && brick.isDestroyed()) {
+                        renderer.remove(brick);
+                        bricks.remove(brick);
+                        score += 100;
+                    }
+                    break;
+                }
+            }
+
+            if (!hitBrick && bullet.isOutOfScreen()) {
+                renderer.remove(bullet);
+                bullets.remove(bullet);
             }
         }
 
         // Rơi khỏi đáy
         if (ball.getY() > Render.GAME_HEIGHT) {
             lives--;
+            // HỦY TẤT CẢ POWER-UP ĐANG ACTIVE
+            for (int i = 0; i < activePowerUps.size(); i++) {
+                PowerUp pu = activePowerUps.get(i);
+                pu.deactivate(); // gọi deactivate để reset hiệu ứng
+                if (ui != null) {
+                    ui.onPowerUpDeactivated(pu); // xóa khỏi UI
+                }
+            }
+            activePowerUps.clear(); // xóa danh sách
+
+            // XÓA HẾT ĐẠN LASER
+            for (Bullet b : new ArrayList<>(bullets)) {
+                renderer.remove(b);
+            }
+            bullets.clear();
             if (lives > 0) {
                 // reset bóng + paddle
                 positionBallOnPaddle();
@@ -435,7 +451,6 @@ public class GameManager extends StatesManager {
         CurrentState.setGameState(GameState.READY);
     }
 
-
     private void nextMap() {
         // Nếu chơi theo chọn level, đừng auto next map. Có thể chấm sao và mở khóa rồi quay về Level Select.
         if (selectedLevelIdx >= 0) {
@@ -475,13 +490,12 @@ public class GameManager extends StatesManager {
         renderer.drawImage(ball);
         for (Brick brick : bricks) renderer.drawImage(brick);
         for (PowerUp pu : powerUps) renderer.drawImage(pu);
-
+        for (Bullet bl : bullets) renderer.drawImage(bl);
         // DRAW UI
         //        scoreText.setText("Score: " + score);
         //        livesText.setText("Lives: " + lives);
         //        messageText.setText(state.equals("READY") ? "Click to start" : "");
     }
-
 
     // Getter tiện dụng nếu cần hiển thị lên UI
     public int getScore() {
@@ -504,7 +518,6 @@ public class GameManager extends StatesManager {
     public void setUI(UI ui) {
         this.ui = ui;
     }
-
 
     @Override
     public void dispose() {

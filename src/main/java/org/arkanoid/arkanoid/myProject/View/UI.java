@@ -143,7 +143,7 @@ public class UI {
         if (powerUpRows.containsKey(powerUp)) return;
 
         String name = powerUp instanceof ExpandPaddlePowerUp ? "Expand Paddle" :
-                powerUp instanceof FastBallPowerUp ? "Fast Ball" : "Unknown";
+                powerUp instanceof FastBallPowerUp ? "Fast Ball" : "LaserS";
 
         ImageView clockIv = new ImageView(ICON_CLOCK);
         clockIv.setFitWidth(20);

@@ -23,10 +23,12 @@ public class Render {
     private static final Image PADDLE_IMG = loadImage("dogf.png");
     private static final Image BALL_IMG = loadImage("ball.png");
     private static final Image BRICKS_IMG = loadImage("bricks.png");
+    private static final Image BULLET_IMG = loadImage("bullet.png");
 //    private static final Image POWER_UPS_IMG = loadImage("powerUps.png");
 
     private static final Image EXPAND_POWER_UP_IMAGE = loadImage("Card_Expand_Paddle.png");
     private static final Image BALL_POWER_UP_IMG = loadImage("Card_Ball_Speed.jpg");
+    private static final Image LASER_POWER_UP_IMG = loadImage("Card_Laser.png");
 
     private static final Image STRONG_BRICK  = cropImage(BRICKS_IMG, 0, 30, 80, 30);
     private static final Image SUPER_BRICK4 = cropImage(BRICKS_IMG, 0, 90, 80, 30);
@@ -127,6 +129,10 @@ public class Render {
             if (isNewImage) img.setImage(EXPAND_POWER_UP_IMAGE);
         } else if (obj instanceof FastBallPowerUp) {
             if (isNewImage) img.setImage(BALL_POWER_UP_IMG);
+        } else if (obj instanceof LaserPowerUp) {
+            if (isNewImage) img.setImage(LASER_POWER_UP_IMG);
+        } else if (obj instanceof Bullet) {
+            if (isNewImage) img.setImage(BULLET_IMG);
         }
 
         img.setX(obj.getX());
