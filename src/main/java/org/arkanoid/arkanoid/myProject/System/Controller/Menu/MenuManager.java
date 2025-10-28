@@ -5,6 +5,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
+import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.io.IOException;
 
@@ -12,6 +13,7 @@ public class MenuManager {
 
     // Keep the scene object after it's loaded
     private Scene scene = null;
+    Render render = new Render();
     MenuGraphicController controller = new MenuGraphicController();
     GameState gameState = null;
 
@@ -21,7 +23,7 @@ public class MenuManager {
             try {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/arkanoid/arkanoid/Menu.fxml"));
                 Parent root = loader.load();
-                scene = new Scene(root, 700, 700);
+                scene = new Scene(root, render.GAME_WIDTH + render.STATUS_WIDTH, Render.GAME_HEIGHT);
             } catch (IOException e) {
                 throw new RuntimeException("Failed to load Menu.fxml", e);
             }

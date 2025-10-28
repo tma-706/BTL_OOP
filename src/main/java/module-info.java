@@ -3,6 +3,8 @@ module org.arkanoid.arkanoid {
     requires javafx.fxml;
     requires javafx.graphics;
     requires java.desktop;
+    requires java.prefs;
+    requires java.net.http;
 
 
     opens org.arkanoid.arkanoid.myProject.GameRunner to javafx.fxml;

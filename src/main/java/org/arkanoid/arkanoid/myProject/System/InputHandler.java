@@ -97,14 +97,19 @@ public class InputHandler {
     }
   }
 
-
-  public boolean isMousePressed(){
+    public boolean isMousePressed(){
         boolean temp = this.mousePressed;
         this.mousePressed = false;
-      return temp;
-  }
+        return temp;
+    }
 
-  public boolean isMouseMoved(){
+    // Peek: xem có click không nhưng KHÔNG reset cờ (không "ăn" sự kiện)
+    public boolean isMousePressedPeek(){
+        return this.mousePressed;
+    }
+
+
+    public boolean isMouseMoved(){
         boolean temp = this.mouseMoved;
         this.mouseMoved = false;
         return temp;

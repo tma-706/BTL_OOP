@@ -38,7 +38,7 @@ public class Main extends Application {
         gameWorldManager = new GameWorldManager();
 
         gameWorldManager.switchToMenu();
-        gameWorldManager.SetPrimaryInputHandling(gameWorldManager.getActiveScene());
+        gameWorldManager.setPrimaryInputHandling(gameWorldManager.getActiveScene());
 
         startGameLoop();
         primaryStage.setScene(gameWorldManager.getActiveScene());
