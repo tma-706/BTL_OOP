@@ -32,15 +32,10 @@
 
         <!-- Menu Buttons -->
         <VBox alignment="CENTER" spacing="15">
-
-            <Button fx:id="startButton" onAction="#handleStartGame" prefHeight="50" prefWidth="250" style="-fx-background-color: #00ff00; -fx-text-fill: black; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;" text="START GAME" />
-
-            <Button fx:id="ContinueButton" onAction="#handleInstructions" prefHeight="50" prefWidth="250" style="-fx-background-color: #ffff00; -fx-text-fill: black; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;" text="ContinueGame" />
-
-            <Button fx:id="levelSelectorButton" onAction="#handleExit" prefHeight="50" prefWidth="250" style="-fx-background-color: #f15c6a; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;" text="Select Level" />
-
-            <Button fx:id="exitButton" onAction="#handleExit" prefHeight="50" prefWidth="250" style="-fx-background-color: #ff0000; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;" text="EXIT" />
-
+            <!-- Thay cả block 4 Button cũ bằng ListView cuộn -->
+            <ListView fx:id="menuList" prefWidth="300" style="-fx-background-insets: 0; -fx-background-color: transparent;">
+                <!-- để controller nhét item + cell factory -->
+            </ListView>
         </VBox>
 
         <!-- Footer -->

@@ -1,8 +1,7 @@
 package org.arkanoid.arkanoid.myProject.System.Controller;
 
-import javafx.animation.AnimationTimer;
-import javafx.scene.Scene;
 import org.arkanoid.arkanoid.myProject.Models.*;
+import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
 import org.arkanoid.arkanoid.myProject.View.Render;
@@ -23,33 +22,35 @@ public class GameManager extends StatesManager {
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
     private Render renderer;
-    private  UI ui;
+    private UI ui;
     private final String[] maps = {"brick_1", "brick_2", "brick_3", "brick_4", "brick_5", "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"};
     private int currentMap = 0;
+    private int selectedLevelIdx = -1;
 
     private int score = 0;
     private int lives = 3;
 
     // Khoảng cách giữa đáy bóng và mặt trên của paddle
     private static final int BALL_PADDLE_GAP = -1;
-
     // Tham số lăn bóng khi READY
     private int readyRollDir = 1;      // 1: sang phải, -1: sang trái
     private int readyRollSpeed = 1;    // px/frame (có thể chỉnh)
+    // Tốc độ di chuyển paddle khi dùng bàn phím (px mỗi lần nhấn/giữ)
+    private static final int KEYBOARD_MOVE_SPEED = 8;
 
-    private void initPaddle () {
+    private void initPaddle() {
         this.paddle = new Paddle(350, 650, 100, 20);
     }
 
-    private final void initBall () {
+    private final void initBall() {
         this.ball = new Ball(400, 600, 20, 20);
     }
 
-    private void initRenderer () {
+    private void initRenderer() {
         this.renderer = new Render();
     }
 
-    public Render getRenderer(){
+    public Render getRenderer() {
         return renderer;
     }
 
@@ -57,11 +58,26 @@ public class GameManager extends StatesManager {
     public final void init() {
         initPaddle();
         initBall();
-        initRenderer();
+
+        // Nếu đã có renderer (đã gắn vào gameplayScene), KHÔNG tạo mới để tránh lệch scene root
+        if (renderer == null) {
+            initRenderer();
+        } else {
+            // clear toàn bộ hình + overlay cũ
+            renderer.clearImages();
+            renderer.removeStatusText();
+        }
         renderer.initializeUI(this);
+
+        // Reset trạng thái gameplay khi restart/retry
+        score = 0;
+        lives = 3;
+        selectedLevelIdx = -1;
+        currentMap = 0;
 
         initBricks(maps[currentMap]); // load map đầu tiên
         positionBallOnPaddle();
+        CurrentState.setGameState(GameState.READY);
     }
 
     private void initBricks(String mapFile) {
@@ -94,12 +110,10 @@ public class GameManager extends StatesManager {
                         brick = new StrongBrick(startX + col * (brickWidth + gapX), startY + row * (brickHeight + gapY),
                                 brickWidth, brickHeight);
                         brick.setHitPoints(2);
-                    }
-                    else if (c == 'x') {
+                    } else if (c == 'x') {
                         brick = new UnbreakableBrick(startX + col * (brickWidth + gapX), startY + row * (brickHeight + gapY),
                                 brickWidth, brickHeight);
-                    }
-                    else if (c == '4') {
+                    } else if (c == '4') {
                         brick = new SuperStrongBrick(startX + col * (brickWidth + gapX), startY + row * (brickHeight + gapY),
                                 brickWidth, brickHeight);
                     }
@@ -152,57 +166,71 @@ public class GameManager extends StatesManager {
 //        renderer.draw(ball);
     }
 
+    // Di chuyển paddle theo dx pixel (dương: phải, âm: trái)
+    // moveTo() nhận "tọa độ mục tiêu" (như vị trí chuột), nên ta chuyển từ mép trái -> tâm để giữ đúng hành vi
+    private void movePaddleBy(int dx) {
+        int currentCenterX = paddle.getX() + paddle.getWidth() / 2;
+        int targetCenterX = currentCenterX + dx;
 
+        // Giới hạn trong biên game để tránh lọt màn hình
+        int halfW = paddle.getWidth() / 2;
+        targetCenterX = Math.max(halfW, Math.min(Render.GAME_WIDTH - halfW, targetCenterX));
+
+        paddle.moveTo(targetCenterX);
+    }
 
     @Override
-    public void handleInput () {
-        switch (CurrentState.getGameState()) {
+    public void handleInput() {
+        GameState state = CurrentState.getGameState();
+        boolean isReady = (state == GameState.READY);
+        boolean isRunning = (state == GameState.RUNNING);
 
-            //check and handle mouse move
-            case RUNNING :
-                if (InputHandler.getInstance().isMouseMoved() && CurrentState.getGameState() == GameState.RUNNING) {
-                  paddle.moveTo((int) InputHandler.getInstance().getMouseX());
-                  //renderer.draw(paddle);
+        // Chỉ xử lý input khi READY hoặc RUNNING
+        if (!(isReady || isRunning)) return;
+
+        // 1) Chuột di chuyển: kéo paddle (ưu tiên cao nhất)
+        if (InputHandler.getInstance().isMouseMoved()) {
+            paddle.moveTo((int) InputHandler.getInstance().getMouseX());
         }
-                //check if there are any key pressed
-                else if (InputHandler.getInstance().isAnyKeyPressed() && CurrentState.getGameState() == GameState.RUNNING) {
-          switch (InputHandler.getInstance().getLastPressedKey()) {
-            case ESCAPE:
-              CurrentState.setGameState(GameState.MENU);
-          }
-                }
-                break;
-            case READY :
-
-                //check and handle mouse move
-                if (InputHandler.getInstance().isMouseMoved() && CurrentState.getGameState() == GameState.READY) {
-                    paddle.moveTo((int) InputHandler.getInstance().getMouseX());
-                    //renderer.draw(paddle);
-                }
-
-                //check and handle mouse click
-                else if (InputHandler.getInstance().isMousePressed() && CurrentState.getGameState() == GameState.READY){
-                    startGameplay();
-                }
-
-                //check if there are any key pressed
-                else if (InputHandler.getInstance().isAnyKeyPressed() && CurrentState.getGameState() == GameState.READY) {
-          switch (InputHandler.getInstance().getLastPressedKey()) {
-            case ESCAPE:
-              CurrentState.setGameState(GameState.MENU);
-          }
+        // 2) (READY) Click chuột để bắt đầu
+        else if (isReady && InputHandler.getInstance().isMousePressed()) {
+            startGameplay();
         }
-                break;
+        // 3) Bàn phím: ESC, di chuyển trái/phải, (READY) phím bắn
+        else if (InputHandler.getInstance().isAnyKeyPressed()) {
+            switch (InputHandler.getInstance().getLastPressedKey()) {
+//                case ESCAPE:
+//                    CurrentState.setGameState(GameState.MENU);
+//                    break;
+                case LEFT:
+                case A:
+                    movePaddleBy(-KEYBOARD_MOVE_SPEED);
+                    break;
+                case RIGHT:
+                case D:
+                    movePaddleBy(KEYBOARD_MOVE_SPEED);
+                    break;
+                case SPACE:
+                case ENTER:
+                case W:
+                case UP:
+                    if (isReady) startGameplay();
+                    break;
+                default:
+                    break;
+            }
         }
+
     }
+
 
     // Phương thức theo thiết kế: bắt đầu game
     public void startGameplay() {
         if (CurrentState.getGameState() != GameState.READY) return;
         CurrentState.setGameState(GameState.RUNNING);
-        ball.setSpeed(2);
+        ball.setSpeed(1);
         ball.setVelocityX(ball.getSpeed());
-        ball.setVelocityY(-4);
+        ball.setVelocityY(-2);
         renderer.removeStatusText();
     }
 
@@ -223,8 +251,7 @@ public class GameManager extends StatesManager {
             if (paddle.checkCollision(pu)) {
                 if (pu instanceof ExpandPaddlePowerUp) {
                     pu.activate(paddle); // áp hiệu ứng lên paddle
-                }
-                else if (pu instanceof FastBallPowerUp) {
+                } else if (pu instanceof FastBallPowerUp) {
                     pu.activate(ball);     // tác động lên Ball
                 }
                 // thêm vào danh sách đang active
@@ -371,14 +398,55 @@ public class GameManager extends StatesManager {
             }
         }
         if (!hasBreakable) {
-            for(Brick b : bricks) {
-                    renderer.remove(b);
+            for (Brick b : bricks) {
+                renderer.remove(b);
             }
             nextMap();
         }
     }
 
+    // API: khởi chạy level từ màn chọn level với độ khó
+    public void startLevel(String mapFile, double ballSpeedMul, double paddleWidthMul, double brickHpMul) {
+        // nếu mapFile nằm trong danh sách mặc định, lưu idx để chấm sao/unlock
+        for (int i = 0; i < maps.length; i++) {
+            if (maps[i].equals(mapFile)) {
+                selectedLevelIdx = i;
+                break;
+            }
+        }
+        // map
+        initBricks(mapFile);
+
+        // paddle
+        int newWidth = (int) Math.max(40, Math.round(paddle.getWidth() * paddleWidthMul));
+        paddle.setWidth(newWidth);
+
+        // ball
+        ball.setSpeed((int) Math.max(1, Math.round(ball.getSpeed() * ballSpeedMul)));
+
+        // scale HP gạch
+        for (Brick b : new java.util.ArrayList<>(bricks)) {
+            int hp = Math.max(1, (int) Math.round(b.getHitPoints() * brickHpMul));
+            b.setHitPoints(hp);
+        }
+
+        positionBallOnPaddle();
+        drawAll();
+        CurrentState.setGameState(GameState.READY);
+    }
+
+
     private void nextMap() {
+        // Nếu chơi theo chọn level, đừng auto next map. Có thể chấm sao và mở khóa rồi quay về Level Select.
+        if (selectedLevelIdx >= 0) {
+            // ví dụ chấm 3 sao tạm thời
+            // TODO: tính sao theo điểm/số mạng
+            new LevelProgress().onLevelCleared(selectedLevelIdx, 3);
+            // show win overlay hoặc quay về Level Select
+            renderer.showGameWin();
+            return;
+        }
+
         currentMap++;
         // cho quay ngược lại ván 1 nếu chạy hết 10 map ở dưới
         // currentMap = (currentMap + 1) % 10 + 1;
@@ -409,9 +477,9 @@ public class GameManager extends StatesManager {
         for (PowerUp pu : powerUps) renderer.drawImage(pu);
 
         // DRAW UI
-    //        scoreText.setText("Score: " + score);
-    //        livesText.setText("Lives: " + lives);
-    //        messageText.setText(state.equals("READY") ? "Click to start" : "");
+        //        scoreText.setText("Score: " + score);
+        //        livesText.setText("Lives: " + lives);
+        //        messageText.setText(state.equals("READY") ? "Click to start" : "");
     }
 
 
@@ -438,7 +506,7 @@ public class GameManager extends StatesManager {
     }
 
 
-
     @Override
-    public void dispose() {}
+    public void dispose() {
+    }
 }
