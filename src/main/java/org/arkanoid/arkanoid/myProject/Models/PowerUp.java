@@ -4,6 +4,7 @@ public class PowerUp extends GameObject{
     protected String type;
     protected int duration;
     protected boolean active = false;
+    protected Object target;
 
     public String getType() {
         return type;
@@ -34,11 +35,18 @@ public class PowerUp extends GameObject{
 
     public void activate(Object target) {
         if (!active) {
+            this.target = target;
             applyEffect(target);
             active = true;
         }
     }
-
+    public void deactivate() {
+        if (target != null) {
+            removeEffect(target);
+            target = null; // xóa tham chiếu
+        }
+        active = false;
+    }
     public void tick(Object target) {
         if (active) {
             duration--;

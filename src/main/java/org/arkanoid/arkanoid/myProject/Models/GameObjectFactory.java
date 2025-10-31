@@ -10,6 +10,7 @@ public class GameObjectFactory {
             case "StrongBrick": return new StrongBrick(0, 0, 0, 0);
             case "UnbreakableBrick": return new UnbreakableBrick(0, 0, 0, 0);
             case "ExpandPaddlePowerUp": return new ExpandPaddlePowerUp(0, 0);
+            case "LaserPowerUp": return new LaserPowerUp(0, 0);
             case "FastBallPowerUp": return new FastBallPowerUp(0, 0);
             default: throw new IllegalArgumentException("Unknown type: " + type);
         }
