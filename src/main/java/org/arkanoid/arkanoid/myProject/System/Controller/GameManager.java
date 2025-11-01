@@ -330,12 +330,12 @@ public class GameManager extends StatesManager {
                         renderer.remove(brick);
                         score += 100;
                         //spawn random xác suất 0.1 cho power up nếu gạch vỡ
-                        if (Math.random() < 0.1) {
+                        if (Math.random() < 1) {
                             PowerUp pu;
                             double r = Math.random();
-                            if (r < 0.33) {
+                            if (r < 0) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("FastBallPowerUp");
-                            } else if (r < 0.66) {
+                            } else if (r < 0) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("ExpandPaddlePowerUp");
                             } else {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("LaserPowerUp");
