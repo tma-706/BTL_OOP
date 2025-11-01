@@ -5,6 +5,7 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.arkanoid.arkanoid.myProject.System.GameWorldManager;
+import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 
 public class Main extends Application {
 
@@ -40,12 +41,27 @@ public class Main extends Application {
         gameWorldManager.switchToMenu();
         gameWorldManager.setPrimaryInputHandling(gameWorldManager.getActiveScene());
 
+        // Bật nhạc nền cho menu (resource path tính từ src/main/resources)
+        MusicService.getInstance().playBgm("org/arkanoid/arkanoid/Sound/BG_Music.mp3", 0.7);
+        // Java
+        var cl = Thread.currentThread().getContextClassLoader();
+        System.out.println(cl.getResource("org/arkanoid/arkanoid/Sound/BG_Music.mp3"));
+// nếu in ra null => path còn sai hoặc file không được copy vào target/classes
+
         startGameLoop();
         primaryStage.setScene(gameWorldManager.getActiveScene());
         primaryStage.setTitle("Arkanoid Game");
         primaryStage.show();
 
     }
+
+    @Override
+    public void stop() throws Exception {
+        // Dọn audio khi thoát game
+        MusicService.getInstance().shutdown();
+        super.stop();
+    }
+
 
     public static void main(String[] args) {
         launch(args);
