@@ -1,5 +1,7 @@
 package org.arkanoid.arkanoid.myProject.Models;
 
+import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
+
 public class Ball extends MovableObject {
     private int speed;
     private int directionX, directionY;
@@ -114,10 +116,17 @@ public class Ball extends MovableObject {
 
     public void bounceX() {
         setVelocityX(-getVelocityX());
+        playBounceSfx();
     }
 
     public void bounceY() {
         setVelocityY(-getVelocityY());
+        playBounceSfx();
+    }
+
+    private void playBounceSfx() {
+        MusicService.getInstance()
+                .playSfx("org/arkanoid/arkanoid/Sound/bounce.wav", 0.6);
     }
 
     @Override

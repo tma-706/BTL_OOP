@@ -42,7 +42,7 @@ public class Main extends Application {
         gameWorldManager.setPrimaryInputHandling(gameWorldManager.getActiveScene());
 
         // Bật nhạc nền cho menu (resource path tính từ src/main/resources)
-        MusicService.getInstance().playBgm("org/arkanoid/arkanoid/Sound/BG_Music.mp3", 0.7);
+        MusicService.getInstance().playBgm("org/arkanoid/arkanoid/Sound/BG_Music.mp3", 0.5);
         // Java
         var cl = Thread.currentThread().getContextClassLoader();
         System.out.println(cl.getResource("org/arkanoid/arkanoid/Sound/BG_Music.mp3"));
@@ -51,6 +51,7 @@ public class Main extends Application {
         startGameLoop();
         primaryStage.setScene(gameWorldManager.getActiveScene());
         primaryStage.setTitle("Arkanoid Game");
+        primaryStage.setResizable(false);
         primaryStage.show();
 
     }

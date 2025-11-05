@@ -6,6 +6,7 @@ module org.arkanoid.arkanoid {
     requires java.prefs;
     requires java.net.http;
     requires javafx.media;
+//    requires org.arkanoid.arkanoid;
 
     opens org.arkanoid.arkanoid.myProject.GameRunner to javafx.fxml;
     exports org.arkanoid.arkanoid.myProject.GameRunner;
