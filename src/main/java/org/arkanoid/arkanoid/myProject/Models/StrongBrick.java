@@ -6,8 +6,4 @@ public class StrongBrick extends Brick{
         this.hitPoints = 2;
         this.type = "Strong";
     }
-//    @Override
-//    public void takeHit() {
-//        super.takeHit();
-//    }
 }

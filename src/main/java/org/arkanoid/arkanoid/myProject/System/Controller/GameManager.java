@@ -2,10 +2,12 @@ package org.arkanoid.arkanoid.myProject.System.Controller;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
+import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
 import org.arkanoid.arkanoid.myProject.View.Render;
-import org.arkanoid.arkanoid.myProject.View.UI;
+import org.arkanoid.arkanoid.myProject.View.StatusBar;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,10 +25,13 @@ public class GameManager extends StatesManager {
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>(); // danh sách powerup đang hiệu lực
     private Render renderer;
-    private UI ui;
+    private StatusBar statusBar;
     private final String[] maps = {"brick_1", "brick_2", "brick_3", "brick_4", "brick_5", "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"};
     private int currentMap = 0;
     private int selectedLevelIdx = -1;
+
+    private NextLevelScreen nextLevelScreen;
+    private boolean isTransitioning = false;
 
     private int score = 0;
     private int lives = 3;
@@ -75,6 +80,8 @@ public class GameManager extends StatesManager {
         lives = 3;
         selectedLevelIdx = -1;
         currentMap = 0;
+
+        nextLevelScreen = new NextLevelScreen(renderer.gamePane);
 
         initBricks(maps[currentMap]); // load map đầu tiên
         positionBallOnPaddle();
@@ -138,7 +145,6 @@ public class GameManager extends StatesManager {
         // Khi đang READY, bóng đứng yên
         ball.setVelocityX(0);
         ball.setVelocityY(0);
-//        renderer.draw(ball);
         // Bắt đầu lăn sang phải từ giữa
         readyRollDir = 1;
     }
@@ -162,9 +168,6 @@ public class GameManager extends StatesManager {
             readyRollDir = -1; // đảo hướng sang trái
         }
         ball.setX(nextX);
-
-//        renderer.draw(paddle);
-//        renderer.draw(ball);
     }
 
     // Di chuyển paddle theo dx pixel (dương: phải, âm: trái)
@@ -244,12 +247,27 @@ public class GameManager extends StatesManager {
         for (int i = 0; i < powerUps.size(); i++) {
             PowerUp pu = powerUps.get(i);
             pu.update(); // cho rơi xuống tốc độ 2px/frame
-//            renderer.draw(pu);
 
             // check va chạm với paddle
             if (paddle.checkCollision(pu)) {
+                playTickPowerUpSfx();
+                applyPowerUpEffect(paddle);
+
                 if (pu instanceof ExpandPaddlePowerUp) {
-                    pu.activate(paddle); // áp hiệu ứng lên paddle
+                    boolean expandAlreadyActive = activePowerUps.stream()
+                            .anyMatch(p -> p instanceof ExpandPaddlePowerUp);
+                    if (expandAlreadyActive) {
+                        powerUps.remove(i);
+                        renderer.remove(pu);
+                        i--;
+                        continue;
+                    } else {
+                        pu.activate(paddle);// áp hiệu ứng lên paddle
+                    }
+                } else if (pu instanceof FastBallPowerUp) {
+                    pu.activate(ball);     // tác động lên Ball
+                } else if (pu instanceof LaserPowerUp) {
+                    pu.activate(paddle);   // tác động lên paddle để bắn
                 } else if (pu instanceof FastBallPowerUp) {
                     pu.activate(ball);     // tác động lên Ball
                 } else if (pu instanceof LaserPowerUp) {
@@ -262,8 +280,8 @@ public class GameManager extends StatesManager {
                 renderer.remove(pu);
                 i--; // tránh skip phần tử
 
-                if (ui != null) {
-                    ui.onPowerUpActivated(pu);
+                if (statusBar != null) {
+                    statusBar.onPowerUpActivated(pu);
                 }
             }
         }
@@ -281,8 +299,8 @@ public class GameManager extends StatesManager {
                 laser.clearBullets();
             }
             if (!pu.isActive()) {
-                if (ui != null) {
-                    ui.onPowerUpDeactivated(pu);
+                if (statusBar != null) {
+                    statusBar.onPowerUpDeactivated(pu);
                 }
                 activePowerUps.remove(i);
                 i--;
@@ -291,8 +309,6 @@ public class GameManager extends StatesManager {
 
         // Kiểm tra va chạm
         checkCollisions();
-        // Vẽ
-//        renderer.draw(ball);
     }
 
     // Phương thức theo thiết kế: kiểm tra và xử lý va chạm
@@ -328,14 +344,18 @@ public class GameManager extends StatesManager {
                     if (brick.isDestroyed()) {
                         bricks.remove(i);
                         renderer.remove(brick);
+                        //sound nổ
+                        playExplodeSfx();
+                        // hiệu ứng nổ
+                        applyExploisonEffect(brick);
                         score += 100;
                         //spawn random xác suất 0.1 cho power up nếu gạch vỡ
-                        if (Math.random() < 1) {
+                        if (Math.random() < 0.5) {
                             PowerUp pu;
                             double r = Math.random();
-                            if (r < 0) {
+                            if (r < 0.2) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("FastBallPowerUp");
-                            } else if (r < 0) {
+                            } else if (r < 0.6) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("ExpandPaddlePowerUp");
                             } else {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("LaserPowerUp");
@@ -343,7 +363,6 @@ public class GameManager extends StatesManager {
                             pu.setX(brick.getX());
                             pu.setY(brick.getY());
                             powerUps.add(pu);
-//                            renderer.draw(pu); //vẽ powerup
                         }
                     }
                 }
@@ -359,11 +378,17 @@ public class GameManager extends StatesManager {
             for (Brick brick : new ArrayList<>(bricks)) {
                 if (bullet.checkCollision(brick)) {
                     brick.takeHit();
-                    renderer.remove(bullet);
                     bullets.remove(bullet);
+                    renderer.remove(bullet);
                     hitBrick = true;
-
+                    if (brick instanceof UnbreakableBrick) {
+                        renderer.applyEffectOn(brick, "unbreakable_effect.png", 64, 45, 6);
+                    }
                     if (!(brick instanceof UnbreakableBrick) && brick.isDestroyed()) {
+                        // âm thanh và hiệu ứng nổ
+                        playExplodeSfx();
+                        applyExploisonEffect(brick);
+
                         renderer.remove(brick);
                         bricks.remove(brick);
                         score += 100;
@@ -373,29 +398,27 @@ public class GameManager extends StatesManager {
             }
 
             if (!hitBrick && bullet.isOutOfScreen()) {
-                renderer.remove(bullet);
                 bullets.remove(bullet);
+                renderer.remove(bullet);
             }
         }
 
-        // Rơi khỏi đáy
         if (ball.getY() > Render.GAME_HEIGHT) {
+            MusicService.getInstance().playSfx("org/arkanoid/arkanoid/Sound/ball_out.mp3", 1);
             lives--;
             // HỦY TẤT CẢ POWER-UP ĐANG ACTIVE
             for (int i = 0; i < activePowerUps.size(); i++) {
                 PowerUp pu = activePowerUps.get(i);
                 pu.deactivate(); // gọi deactivate để reset hiệu ứng
-                if (ui != null) {
-                    ui.onPowerUpDeactivated(pu); // xóa khỏi UI
+                if (statusBar != null) {
+                    statusBar.onPowerUpDeactivated(pu); // xóa khỏi UI
                 }
             }
             activePowerUps.clear(); // xóa danh sách
-
+            powerUps.clear();
             // XÓA HẾT ĐẠN LASER
-            for (Bullet b : new ArrayList<>(bullets)) {
-                renderer.remove(b);
-            }
             bullets.clear();
+            renderer.clearImages();
             if (lives > 0) {
                 // reset bóng + paddle
                 positionBallOnPaddle();
@@ -417,7 +440,20 @@ public class GameManager extends StatesManager {
             for (Brick b : bricks) {
                 renderer.remove(b);
             }
+            bullets.clear();
+            // HỦY TẤT CẢ POWER-UP ĐANG ACTIVE
+            for (int i = 0; i < activePowerUps.size(); i++) {
+                PowerUp pu = activePowerUps.get(i);
+                pu.deactivate(); // gọi deactivate để reset hiệu ứng
+                if (statusBar != null) {
+                    statusBar.onPowerUpDeactivated(pu); // xóa khỏi UI
+                }
+            }
+            activePowerUps.clear();
+            powerUps.clear();
+            renderer.clearImages();
             nextMap();
+
         }
     }
 
@@ -452,13 +488,16 @@ public class GameManager extends StatesManager {
     }
 
     private void nextMap() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
         // Nếu chơi theo chọn level, đừng auto next map. Có thể chấm sao và mở khóa rồi quay về Level Select.
         if (selectedLevelIdx >= 0) {
             // ví dụ chấm 3 sao tạm thời
             // TODO: tính sao theo điểm/số mạng
             new LevelProgress().onLevelCleared(selectedLevelIdx, 3);
             // show win overlay hoặc quay về Level Select
-            renderer.showGameWin();
+            showCompleteScreen();
             return;
         }
 
@@ -467,7 +506,7 @@ public class GameManager extends StatesManager {
         // currentMap = (currentMap + 1) % 10 + 1;
         if (currentMap >= maps.length) {
             // Hết map -> game win
-            renderer.showGameWin();
+            showCompleteScreen();
             return;
         }
         // load map tiếp theo
@@ -475,26 +514,77 @@ public class GameManager extends StatesManager {
         positionBallOnPaddle();
         drawAll();
         CurrentState.setGameState(GameState.READY);
+        showNextLevelScreen();
+    }
+
+    // HIỆN "COMPLETE!" → YOU WIN
+    private void showCompleteScreen() {
+        playLevelCompletedSfx();
+
+        nextLevelScreen.show("COMPLETE!", new Runnable() {
+            @Override
+            public void run() {
+                renderer.showGameWin();
+                isTransitioning = false;
+            }
+        });
+    }
+
+    // HIỆN "LEVEL X" → LOAD MAP MỚI
+    private void showNextLevelScreen() {
+        playLevelCompletedSfx();
+
+        nextLevelScreen.show("LEVEL " + (currentMap + 1), () -> {
+            initBricks(maps[currentMap]);
+            positionBallOnPaddle();
+            CurrentState.setGameState(GameState.READY);
+            isTransitioning = false;
+        });
     }
 
     // Phương thức theo thiết kế: kết thúc game
     public void gameOver() {
+        playGameOverSfx();
         CurrentState.setGameState(GameState.GAME_OVER);
         renderer.showGameOver();
     }
 
     public void drawAll() {
-        // DRAW IMAGES
-        renderer.clearImages();
+        if (isTransitioning) {
+            return;
+        }
+//        renderer.clearImages();
         renderer.drawImage(paddle);
         renderer.drawImage(ball);
         for (Brick brick : bricks) renderer.drawImage(brick);
         for (PowerUp pu : powerUps) renderer.drawImage(pu);
         for (Bullet bl : bullets) renderer.drawImage(bl);
-        // DRAW UI
-        //        scoreText.setText("Score: " + score);
-        //        livesText.setText("Lives: " + lives);
-        //        messageText.setText(state.equals("READY") ? "Click to start" : "");
+
+    }
+
+    public void playExplodeSfx() {
+        MusicService.getInstance()
+                .playSfx("org/arkanoid/arkanoid/Sound/boom.wav", 0.5);
+    }
+
+    public void playLevelCompletedSfx() {
+        MusicService.getInstance().playSfx("org/arkanoid/arkanoid/Sound/level_complete.mp3", 1);
+    }
+
+    public void playTickPowerUpSfx() {
+        MusicService.getInstance().playSfx("org/arkanoid/arkanoid/Sound/tick_powerUp.mp3", 1);
+    }
+
+    public void applyExploisonEffect(Brick brick) {
+        renderer.applyEffectOn(brick, "boom.png", 64, 64, 6);
+    }
+
+    public void applyPowerUpEffect(Paddle paddle) {
+        renderer.applyEffectOn(paddle, "PowerUpEffect.png", 64, 64, 5);
+    }
+
+    public void playGameOverSfx() {
+        MusicService.getInstance().playSfx("/org/arkanoid/arkanoid/Sound/gameOver.mp3", 1);
     }
 
     // Getter tiện dụng nếu cần hiển thị lên UI
@@ -506,8 +596,12 @@ public class GameManager extends StatesManager {
         return lives;
     }
 
-    public int getCurrentMap() {
-        return currentMap;
+    public int getCurrentLevelNumber() {
+        if (selectedLevelIdx >= 0) {
+            return selectedLevelIdx + 1; // vì mảng bắt đầu từ 0
+        } else {
+            return currentMap + 1;
+        }
     }
 
     public List<PowerUp> getPowerUps() {
@@ -515,8 +609,8 @@ public class GameManager extends StatesManager {
     }
 
     // Setter UI
-    public void setUI(UI ui) {
-        this.ui = ui;
+    public void setUI(StatusBar statusBar) {
+        this.statusBar = statusBar;
     }
 
     @Override
