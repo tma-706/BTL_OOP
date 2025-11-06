@@ -1,17 +1,16 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.control.Button;
-import javafx.collections.FXCollections;
 import javafx.util.Callback;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public class MenuGraphicController {
     @FXML
@@ -47,8 +46,7 @@ public class MenuGraphicController {
                     private final Button btn = new Button();
 
                     {
-                        btn.setMaxWidth(Double.MAX_VALUE);
-                        btn.setStyle("-fx-background-color: #2b2b2b; -fx-text-fill: #ffffff; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 10;");
+                        //  btn.setMaxWidth(Double.MAX_VALUE);
                         btn.setOnAction(e -> {
                             String key = getItem();
                             Runnable r = actions.get(key);
@@ -71,9 +69,9 @@ public class MenuGraphicController {
         });
 
         // Khóa chiều cao để chỉ hiển thị đúng 4 hàng, phần còn lại scroll
-        double cell = 56; // chiều cao ước lượng cho 1 nút
-        menuList.setFixedCellSize(cell);
-        menuList.setPrefHeight(cell * 4 + 2); // 4 hàng
+        //double cell = 100; // chiều cao ước lượng cho 1 nút
+        //menuList.setFixedCellSize(cell);
+        //menuList.setPrefHeight(cell * 4 + 2);// 4 hàng
         menuList.setFocusTraversable(false);
 
         // Lăn chuột: mặc định ListView đã hỗ trợ, không cần code thêm

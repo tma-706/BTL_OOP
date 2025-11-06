@@ -1,5 +1,7 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.Level;
 
+import java.util.ArrayList;
+import java.util.List;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -7,9 +9,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-
-import java.util.ArrayList;
-import java.util.List;
 
 // ... existing code ...
 public class LevelSelectScreen {
@@ -58,7 +57,7 @@ public class LevelSelectScreen {
             dot.setStrokeWidth(2);
 
             Label idxLabel = new Label(String.valueOf(i + 1));
-            idxLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;");
+            idxLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: white;-fx-font-family: Minecraft");
 
             StackPane marker = new StackPane(dot, idxLabel);
             marker.setLayoutX(cx - 22);
@@ -104,7 +103,6 @@ public class LevelSelectScreen {
         VBox root = new VBox(mapPane, nav);
         root.setStyle("-fx-background-color: black;");
         scene = new Scene(root, width, height, Color.BLACK);
-
         // Cập nhật thông tin + màu sắc marker
         updateInfo();
     }

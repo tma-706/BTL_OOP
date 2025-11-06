@@ -8,17 +8,13 @@
 
 <StackPane prefHeight="700" prefWidth="700" style="-fx-background-color: #1a1a1a;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuGraphicController">
 
-    <VBox alignment="CENTER" spacing="30">
+    <VBox alignment="CENTER" spacing="30" stylesheets="@style.css">
         <padding>
             <Insets bottom="50" left="50" right="50" top="50" />
         </padding>
 
         <!-- Game Title -->
-        <Label fx:id="titleLabel" style="-fx-text-fill: #00ffff; -fx-font-weight: bold;" text="ARKANOID">
-            <font>
-                <Font size="72" />
-            </font>
-        </Label>
+        <Label fx:id="titleLabel" text="ARKANOID"/>
 
         <!-- Subtitle -->
         <Label style="-fx-text-fill: #ffffff;" text="Classic Brick Breaker Game">
@@ -33,9 +29,8 @@
         <!-- Menu Buttons -->
         <VBox alignment="CENTER" spacing="15">
             <!-- Thay cả block 4 Button cũ bằng ListView cuộn -->
-            <ListView fx:id="menuList" prefWidth="300" style="-fx-background-insets: 0; -fx-background-color: transparent;">
+            <ListView fx:id="menuList"/>
                 <!-- để controller nhét item + cell factory -->
-            </ListView>
         </VBox>
 
         <!-- Footer -->
