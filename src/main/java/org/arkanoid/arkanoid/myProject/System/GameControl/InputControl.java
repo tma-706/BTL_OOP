@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
+package org.arkanoid.arkanoid.myProject.System.GameControl;
 
 import org.arkanoid.arkanoid.myProject.System.Controller.*;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
@@ -13,13 +13,11 @@ public class InputControl {
     }
 
     private void movePaddleBy(int dx) {
-        int currentCenterX = gm.getPaddle().getX() + gm.getPaddle().getWidth() / 2;
+        int currentCenterX = gm.paddle.getX() + gm.paddle.getWidth() / 2;
         int targetCenterX = currentCenterX + dx;
-
-        int halfW = gm.getPaddle().getWidth() / 2;
+        int halfW = gm.paddle.getWidth() / 2;
         targetCenterX = Math.max(halfW, Math.min(Render.GAME_WIDTH - halfW, targetCenterX));
-
-        gm.getPaddle().moveTo(targetCenterX);
+        gm.paddle.moveTo(targetCenterX);
     }
 
     public void handleInput() {
@@ -32,23 +30,17 @@ public class InputControl {
         }
 
         if (InputHandler.getInstance().isMouseMoved()) {
-            gm.getPaddle().moveTo((int) InputHandler.getInstance().getMouseX());
-        }
-        else if (isReady && InputHandler.getInstance().isMousePressed()) {
+            gm.paddle.moveTo((int) InputHandler.getInstance().getMouseX());
+        } else if (isReady && InputHandler.getInstance().isMousePressed()) {
             gm.startGameplay();
-        }
-        else if (InputHandler.getInstance().isAnyKeyPressed()) {
+        } else if (InputHandler.getInstance().isAnyKeyPressed()) {
             switch (InputHandler.getInstance().getLastPressedKey()) {
-                case LEFT, A -> movePaddleBy(-GameManager.KEYBOARD_MOVE_SPEED);
-                case RIGHT, D -> movePaddleBy(GameManager.KEYBOARD_MOVE_SPEED);
+                case LEFT, A -> movePaddleBy(-gm.KEYBOARD_MOVE_SPEED);
+                case RIGHT, D -> movePaddleBy(gm.KEYBOARD_MOVE_SPEED);
                 case SPACE, ENTER, W, UP -> {
-                    if (isReady) {
-                        gm.startGameplay();
-                    }
+                    if (isReady) gm.startGameplay();
                 }
-                default -> {
-                    // no action
-                }
+                default -> {}
             }
         }
     }

@@ -1,6 +1,7 @@
 package org.arkanoid.arkanoid.myProject.System.UserDatabase;
 
 import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import java.net.URI;
@@ -18,23 +19,23 @@ import java.util.concurrent.CompletableFuture;
 public class HighScoreService {
     // DTO đơn giản cho leaderboard
     public static class Entry {
-        private String name;  // Private, không final nếu cần setters
+        @SerializedName("username")  // Ánh xạ JSON "username" vào trường này
+        private String username;  // Đổi từ 'name'
         private int score;
 
-        public Entry() {  // No-arg constructor cho Gson deserialize
-        }
+        public Entry() {}
 
-        public Entry(String name, int score) {
-            this.name = name;
+        public Entry(String username, int score) {  // Constructor cập nhật
+            this.username = username;
             this.score = score;
         }
 
-        public String getName() {
-            return name;
+        public String getUsername() {  // Getter mới
+            return username;
         }
 
-        public void setName(String name) {
-            this.name = name;
+        public void setUsername(String username) {  // Setter mới
+            this.username = username;
         }
 
         public int getScore() {
@@ -62,7 +63,7 @@ public class HighScoreService {
              Statement stmt = conn.createStatement()) {
             // Tạo table nếu chưa tồn tại, với constraint score >= 0
             stmt.execute("CREATE TABLE IF NOT EXISTS highscores (" +
-                    "name TEXT NOT NULL, " +
+                    "username TEXT NOT NULL, " +
                     "score INTEGER NOT NULL CHECK (score >= 0)" +
                     ")");
         } catch (SQLException e) {
@@ -159,7 +160,7 @@ public class HighScoreService {
         boolean allSuccess = true;
         for (Entry entry : localEntries) {
             // Submit từng entry (blocking để đảm bảo thứ tự)
-            boolean success = submitScore(entry.name, entry.score).join();
+            boolean success = submitScore(entry.getUsername(), entry.score).join();
             if (!success) {
                 allSuccess = false;
                 break; // Nếu fail, dừng sync để tránh mất data
@@ -182,7 +183,7 @@ public class HighScoreService {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT name, score FROM highscores ORDER BY score DESC")) {  // Sort ngay trong query
             while (rs.next()) {
-                entries.add(new Entry(rs.getString("name"), rs.getInt("score")));
+                entries.add(new Entry(rs.getString("username"), rs.getInt("score")));
             }
         } catch (SQLException e) {
             System.err.println("[HighScoreService] Lỗi load local: " + e.getMessage());
@@ -196,10 +197,10 @@ public class HighScoreService {
     private void saveLocalScore(Entry entry) {
         try (Connection conn = DriverManager.getConnection(dbUrl);
              PreparedStatement pstmt = conn.prepareStatement("INSERT INTO highscores (name, score) VALUES (?, ?)")) {
-            pstmt.setString(1, entry.name);
+            pstmt.setString(1, entry.getUsername());
             pstmt.setInt(2, entry.score);
             pstmt.executeUpdate();
-            System.out.println("[HighScoreService] Đã lưu score local: " + entry.name + " - " + entry.score);
+            System.out.println("[HighScoreService] Đã lưu score local: " + entry.getUsername() + " - " + entry.score);
         } catch (SQLException e) {
             System.err.println("[HighScoreService] Lỗi save local: " + e.getMessage());
         }

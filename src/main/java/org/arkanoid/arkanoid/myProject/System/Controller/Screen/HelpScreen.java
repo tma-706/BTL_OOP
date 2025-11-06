@@ -1,51 +1,62 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
-import java.net.URL;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 
 public class HelpScreen {
     private final Scene scene;
     private Runnable onBack = () -> {};
 
     public HelpScreen(int width, int height) {
-        StackPane root = new StackPane();
-        root.setStyle("-fx-background-color: black;");
+        VBox root = new VBox(12);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(24));
+        root.setStyle("-fx-background-color: rgba(0,0,0,0.9);");
 
-        var bg = ImageLoader.getInstance().loadFromFileName("help_screen.png");
-        var bgView = new javafx.scene.image.ImageView(bg);
-        bgView.setFitWidth(width);
-        bgView.setFitHeight(height);
+        Text title = new Text("HELP / CONTROLS");
+        title.setFill(Color.ORANGE);
+        title.setFont(Font.font(28));
 
-        Button backBtn = new Button("BACK");
-        backBtn.getStyleClass().add("purple-button");
-        backBtn.setOnAction(e -> onBack.run());
+        // Nội dung hướng dẫn (tuỳ chỉnh tùy game)
+        Text line1 = new Text("Mouse: Di chuyển paddle");
+        Text line2 = new Text("Click chuột | SPACE | ENTER | W | ↑: Phóng bóng khi READY");
+        Text line3 = new Text("A | ← và D | →: Di chuyển paddle bằng phím");
+        Text line4 = new Text("ESC | P: Tạm dừng (Pause)");
+        Text line5 = new Text("Nút Pause góc phải trên: Mở màn Pause");
+        Text line6 = new Text("");
 
-        StackPane.setAlignment(backBtn, Pos.BOTTOM_CENTER);
-        StackPane.setMargin(backBtn, new javafx.geometry.Insets(0, 0, 60, 0));
-
-        root.getChildren().addAll(bgView, backBtn);
-        scene = new Scene(root, width, height, Color.BLACK);
-
-        URL css = HelpScreen.class.getResource("/org/arkanoid/arkanoid/style2.css");
-        if (css != null) {
-            scene.getStylesheets().add(css.toExternalForm());
+        for (Text t : new Text[]{line1, line2, line3, line4, line5, line6}) {
+            t.setFill(Color.LIGHTGRAY);
+            t.setFont(Font.font(18));
         }
 
-        // Phím tắt: ESC hoặc F2
+        Button backBtn = new Button("BACK (F2 / ESC)");
+        backBtn.setOnAction(e -> onBack.run());
+
+        root.getChildren().addAll(title, line1, line2, line3, line4, line5, line6, backBtn);
+
+        scene = new Scene(root, width, height, Color.BLACK);
+
+        // Phím tắt đóng Help
         scene.setOnKeyPressed(e -> {
-            if (e.getCode() == KeyCode.ESCAPE || e.getCode() == KeyCode.F2) {
+            KeyCode c = e.getCode();
+            if (c == KeyCode.F2 || c == KeyCode.ESCAPE) {
                 onBack.run();
             }
         });
     }
 
-    public Scene getScene() { return scene; }
+    public Scene getScene() {
+        return scene;
+    }
+
     public void setOnBack(Runnable onBack) {
         this.onBack = (onBack != null) ? onBack : () -> {};
     }
