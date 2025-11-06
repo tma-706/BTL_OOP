@@ -7,11 +7,13 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
+
 import java.net.URL;
 
 public class HelpScreen {
     private final Scene scene;
-    private Runnable onBack = () -> {};
+    private Runnable onBack = () -> {
+    };
 
     public HelpScreen(int width, int height) {
         StackPane root = new StackPane();
@@ -45,8 +47,12 @@ public class HelpScreen {
         });
     }
 
-    public Scene getScene() { return scene; }
+    public Scene getScene() {
+        return scene;
+    }
+
     public void setOnBack(Runnable onBack) {
-        this.onBack = (onBack != null) ? onBack : () -> {};
+        this.onBack = (onBack != null) ? onBack : () -> {
+        };
     }
 }

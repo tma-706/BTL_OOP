@@ -23,8 +23,7 @@ public class CollisionControl {
         if (gm.getBall().getX() <= 0) {
             gm.getBall().setX(0);
             gm.getBall().bounceX();
-        }
-        else if (gm.getBall().getX() + gm.getBall().getWidth() >= Render.GAME_WIDTH) {
+        } else if (gm.getBall().getX() + gm.getBall().getWidth() >= Render.GAME_WIDTH) {
             gm.getBall().setX(Render.GAME_WIDTH - gm.getBall().getWidth());
             gm.getBall().bounceX();
         }
@@ -72,11 +71,9 @@ public class CollisionControl {
 
                             if (r < 0.33) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("FastBallPowerUp");
-                            }
-                            else if (r < 0.66) {
+                            } else if (r < 0.66) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("ExpandPaddlePowerUp");
-                            }
-                            else {
+                            } else {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("LaserPowerUp");
                             }
 

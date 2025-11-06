@@ -2,37 +2,35 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
-
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
+<VBox xmlns:fx="http://javafx.com/fxml"
+      xmlns="http://javafx.com/javafx"
       fx:controller="org.arkanoid.arkanoid.myProject.System.Controller.Screen.LevelSelectScreenGraphicController"
       stylesheets="@../stylesheets/LevelSelect.css"
-        fx:id="mainBox">
-    
+      fx:id="mainBox">
+
     <!-- Map area with level markers -->
     <Pane fx:id="mapPane" VBox.vgrow="ALWAYS">
     </Pane>
-    
+
     <!-- Bottom navigation bar -->
     <HBox fx:id="navBar" alignment="CENTER" spacing="12"
           style="-fx-background-color: rgba(0,30,50,0.9); -fx-padding: 10 16;">
-        
-        <Button fx:id="leftBtn" text="&lt;" />
-        
-        <Label fx:id="nameLabel" 
+
+        <Button fx:id="leftBtn" text="&lt;"/>
+
+        <Label fx:id="nameLabel"
                style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white;"/>
-        
+
         <HBox fx:id="starsBox" spacing="4" alignment="CENTER_LEFT"/>
-        
-        <Button fx:id="rightBtn" text="&gt;" />
-        
+
+        <Button fx:id="rightBtn" text="&gt;"/>
+
         <Region HBox.hgrow="ALWAYS"/>
-        
-        <Button fx:id="playBtn" text="CONTINUE" />
-        
-        <Button fx:id="backBtn" text="MAIN MENU" />
-        
+
+        <Button fx:id="playBtn" text="CONTINUE"/>
+
+        <Button fx:id="backBtn" text="MAIN MENU"/>
+
     </HBox>
-    
+
 </VBox>

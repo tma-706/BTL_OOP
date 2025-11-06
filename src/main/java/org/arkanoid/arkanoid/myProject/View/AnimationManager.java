@@ -13,7 +13,8 @@ import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
 public class AnimationManager {
 
     // Ngăn tạo instance vì đây là class tiện ích (chỉ chứa static method)
-    private AnimationManager() {}
+    private AnimationManager() {
+    }
 
     /**
      * Tạo một ảnh động (AnimatedImageView) từ sprite sheet.

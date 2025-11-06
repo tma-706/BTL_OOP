@@ -1,17 +1,25 @@
 package org.arkanoid.arkanoid.myProject.View;
 
-import javafx.animation.*;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
+import org.arkanoid.arkanoid.myProject.Models.ExpandPaddlePowerUp;
+import org.arkanoid.arkanoid.myProject.Models.FastBallPowerUp;
+import org.arkanoid.arkanoid.myProject.Models.LaserPowerUp;
+import org.arkanoid.arkanoid.myProject.Models.PowerUp;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
-import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
 
 import java.util.HashMap;
@@ -37,7 +45,7 @@ public class StatusBar {
     private final Image ICON_CLOCK = loader.getTile(ICON_SHEET, 0, 0, 20, 20);
 
     // Quản lý power-up hiển thị và timer
-    private final Map<PowerUp, HBox> powerUpRows   = new HashMap<>();
+    private final Map<PowerUp, HBox> powerUpRows = new HashMap<>();
     private final Map<PowerUp, Timeline> powerUpTimers = new HashMap<>();
 
     // ===== CONSTRUCTOR =====
@@ -49,11 +57,11 @@ public class StatusBar {
         statusBar.setPrefWidth(Render.STATUS_WIDTH);
         statusBar.setAlignment(Pos.TOP_CENTER);
         statusBar.setStyle("""
-            -fx-background-color: #1a1a1a;
-            -fx-border-color: #333;
-            -fx-border-width: 0 0 0 2;
-            -fx-padding: 0;
-        """);
+                    -fx-background-color: #1a1a1a;
+                    -fx-border-color: #333;
+                    -fx-border-width: 0 0 0 2;
+                    -fx-padding: 0;
+                """);
 
         // === HEADER ===
         Text title = new Text("ARKANOID");
@@ -92,7 +100,9 @@ public class StatusBar {
 
     // ====== UI BUILD HELPERS ======
 
-    /** Tạo dòng hiển thị icon + text */
+    /**
+     * Tạo dòng hiển thị icon + text
+     */
     private HBox createIconRow(Image icon, Label label) {
         ImageView iv = new ImageView(icon);
         iv.setFitWidth(24);
@@ -103,7 +113,9 @@ public class StatusBar {
         return row;
     }
 
-    /** Tạo label hiển thị giá trị (ví dụ Score, Lives, Level) */
+    /**
+     * Tạo label hiển thị giá trị (ví dụ Score, Lives, Level)
+     */
     private Label createValueRow(Image icon, String text) {
         Label label = new Label(text);
         label.setTextFill(Color.WHITE);
@@ -111,23 +123,16 @@ public class StatusBar {
         return label;
     }
 
-    /** Đường phân cách giữa các phần */
-    private static class SeparatorLine extends Region {
-        public SeparatorLine() {
-            setPrefHeight(1);
-            setPadding(new Insets(4, 0, 4, 0));
-            setStyle("-fx-background-color: #444;");
-        }
-    }
-
-    // ====== UI UPDATE LOOP ======
-
-    /** Cập nhật điểm / mạng / level mỗi 100ms */
+    /**
+     * Cập nhật điểm / mạng / level mỗi 100ms
+     */
     private void startUIUpdateLoop() {
         Timeline loop = new Timeline(new KeyFrame(Duration.millis(100), e -> updateUI()));
         loop.setCycleCount(Animation.INDEFINITE);
         loop.play();
     }
+
+    // ====== UI UPDATE LOOP ======
 
     private void updateUI() {
         scoreLabel.setText("Score: " + gameManager.getScore());
@@ -135,9 +140,9 @@ public class StatusBar {
         levelLabel.setText("Level: " + gameManager.getCurrentLevelNumber());
     }
 
-    // ====== POWER-UP DISPLAY ======
-
-    /** Khi power-up được kích hoạt → thêm vào danh sách hiển thị */
+    /**
+     * Khi power-up được kích hoạt → thêm vào danh sách hiển thị
+     */
     public void onPowerUpActivated(PowerUp p) {
         if (powerUpRows.containsKey(p)) return;
 
@@ -158,7 +163,10 @@ public class StatusBar {
         nameLabel.setStyle("-fx-font-size: 12px;");
 
         HBox row = new HBox(8,
-                new ImageView(ICON_CLOCK) {{ setFitWidth(20); setFitHeight(20); }},
+                new ImageView(ICON_CLOCK) {{
+                    setFitWidth(20);
+                    setFitHeight(20);
+                }},
                 timeLabel,
                 nameLabel
         );
@@ -171,7 +179,11 @@ public class StatusBar {
         startPowerUpTimer(p, row, timeLabel, nameLabel);
     }
 
-    /** Khởi tạo timer đếm ngược cho power-up */
+    // ====== POWER-UP DISPLAY ======
+
+    /**
+     * Khởi tạo timer đếm ngược cho power-up
+     */
     private void startPowerUpTimer(PowerUp powerUp, HBox row, Label timeLabel, Label nameLabel) {
         // Tạo đồng hồ đếm ngược thời gian cho Power-Up
         Timeline timer = new Timeline();
@@ -200,7 +212,9 @@ public class StatusBar {
         powerUpTimers.put(powerUp, timer);
     }
 
-    /** Hiệu ứng nhấp nháy khi sắp hết thời gian */
+    /**
+     * Hiệu ứng nhấp nháy khi sắp hết thời gian
+     */
     private void blink(Label label) {
         FadeTransition ft = new FadeTransition(Duration.millis(300), label);
         ft.setFromValue(1);
@@ -210,7 +224,9 @@ public class StatusBar {
         ft.play();
     }
 
-    /** Xóa dòng power-up với hiệu ứng mờ dần */
+    /**
+     * Xóa dòng power-up với hiệu ứng mờ dần
+     */
     private void fadeOutAndRemove(HBox row, PowerUp powerUp) {
         FadeTransition fade = new FadeTransition(Duration.seconds(0.5), row);
         fade.setFromValue(1);
@@ -223,7 +239,9 @@ public class StatusBar {
         fade.play();
     }
 
-    /** Khi power-up kết thúc sớm (do game logic) */
+    /**
+     * Khi power-up kết thúc sớm (do game logic)
+     */
     public void onPowerUpDeactivated(PowerUp p) {
         HBox row = powerUpRows.get(p);
         if (row != null) fadeOutAndRemove(row, p);
@@ -231,5 +249,16 @@ public class StatusBar {
 
     public VBox getStatusBar() {
         return statusBar;
+    }
+
+    /**
+     * Đường phân cách giữa các phần
+     */
+    private static class SeparatorLine extends Region {
+        public SeparatorLine() {
+            setPrefHeight(1);
+            setPadding(new Insets(4, 0, 4, 0));
+            setStyle("-fx-background-color: #444;");
+        }
     }
 }

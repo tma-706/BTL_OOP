@@ -3,6 +3,7 @@ package org.arkanoid.arkanoid.myProject.System.LoadAssets;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,17 +27,26 @@ import java.util.Map;
  */
 public final class ImageLoader {
 
-    /** Thể hiện duy nhất của lớp (Singleton). */
+    /**
+     * Thể hiện duy nhất của lớp (Singleton).
+     */
     private static final ImageLoader instance = new ImageLoader();
 
-    /** Đường dẫn gốc chứa ảnh trong resource. */
+    /**
+     * Đường dẫn gốc chứa ảnh trong resource.
+     */
     private static final String IMG_PATH = "/org/arkanoid/arkanoid/image/";
 
-    /** Cache để lưu các ảnh đã load nhằm tránh load lại. */
+    /**
+     * Cache để lưu các ảnh đã load nhằm tránh load lại.
+     */
     private final Map<String, Image> cache = new HashMap<>();
 
-    /** Constructor private – ngăn tạo mới từ bên ngoài. */
-    private ImageLoader() {}
+    /**
+     * Constructor private – ngăn tạo mới từ bên ngoài.
+     */
+    private ImageLoader() {
+    }
 
     /**
      * Trả về thể hiện duy nhất của {@code ImageLoader}.

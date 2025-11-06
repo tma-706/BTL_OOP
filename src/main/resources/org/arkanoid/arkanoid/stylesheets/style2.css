@@ -18,7 +18,7 @@
 }
 
 .toggle-button {
-    -fx-background-color: #455a64;     /* Xám khi OFF */
+    -fx-background-color: #455a64; /* Xám khi OFF */
     -fx-text-fill: white;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
@@ -32,7 +32,7 @@
 }
 
 .toggle-button:selected {
-    -fx-background-color: #6EE7B7;     /* Xanh lá khi ON */
+    -fx-background-color: #6EE7B7; /* Xanh lá khi ON */
     -fx-effect: dropshadow(gaussian, #FFFFBA, 8, 0.4, 0, 3);
 }
 

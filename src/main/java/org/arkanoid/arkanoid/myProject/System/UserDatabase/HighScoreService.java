@@ -16,41 +16,10 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class HighScoreService {
-    // DTO đơn giản cho leaderboard
-    public static class Entry {
-        private String name;  // Private, không final nếu cần setters
-        private int score;
-
-        public Entry() {  // No-arg constructor cho Gson deserialize
-        }
-
-        public Entry(String name, int score) {
-            this.name = name;
-            this.score = score;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public int getScore() {
-            return score;
-        }
-
-        public void setScore(int score) {
-            this.score = score;
-        }
-    }
-
     private final String baseUrl;
     private final HttpClient client;
     private final Gson gson = new Gson();
     private final String dbUrl = "jdbc:sqlite:highscores.db";  // File DB local cho offline
-
     public HighScoreService(String baseUrl) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
         this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -72,8 +41,9 @@ public class HighScoreService {
 
     /**
      * Submit score lên server (online). Nếu fail, lưu vào local DB.
+     *
      * @param playerName Tên người chơi
-     * @param score Điểm số
+     * @param score      Điểm số
      * @return CompletableFuture<Boolean> - true nếu submit server thành công
      */
     public CompletableFuture<Boolean> submitScore(String playerName, int score) {
@@ -103,6 +73,7 @@ public class HighScoreService {
 
     /**
      * Fetch top N scores từ server (online). Nếu fail, fallback load từ local DB.
+     *
      * @param n Số lượng top scores
      * @return CompletableFuture<List<Entry>>
      */
@@ -224,7 +195,8 @@ public class HighScoreService {
     private List<Entry> parseEntries(String json) {
         try {
             // Gson linh hoạt, hỗ trợ "name" hoặc "username" nếu cần customize
-            return gson.fromJson(json, new TypeToken<List<Entry>>() {}.getType());
+            return gson.fromJson(json, new TypeToken<List<Entry>>() {
+            }.getType());
         } catch (Exception e) {
             System.err.println("[HighScoreService] Parse JSON fail: " + e.getMessage());
             return new ArrayList<>();
@@ -238,5 +210,35 @@ public class HighScoreService {
         if (list == null || list.isEmpty()) return new ArrayList<>();
         list.sort(Comparator.comparingInt(e -> -e.score));  // Descending
         return new ArrayList<>(list.subList(0, Math.min(n, list.size())));
+    }
+
+    // DTO đơn giản cho leaderboard
+    public static class Entry {
+        private String name;  // Private, không final nếu cần setters
+        private int score;
+
+        public Entry() {  // No-arg constructor cho Gson deserialize
+        }
+
+        public Entry(String name, int score) {
+            this.name = name;
+            this.score = score;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public int getScore() {
+            return score;
+        }
+
+        public void setScore(int score) {
+            this.score = score;
+        }
     }
 }

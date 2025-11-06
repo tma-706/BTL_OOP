@@ -12,14 +12,8 @@ import java.io.IOException;
  */
 public class GameOverScreen {
 
-    public interface Listener {
-        void onRetry();
-        void onMenu();
-    }
-
     private final Scene scene;
     private final GameOverScreenGraphicController controller;
-
     public GameOverScreen(int width, int height) {
         try {
             // Load FXML
@@ -58,5 +52,11 @@ public class GameOverScreen {
                 listener.onMenu();
             }
         });
+    }
+
+    public interface Listener {
+        void onRetry();
+
+        void onMenu();
     }
 }

@@ -9,8 +9,10 @@ import javafx.util.Duration;
 
 public class NextLevelScreenGraphicController {
 
-    @FXML private StackPane overlay;
-    @FXML private Label levelLabel;
+    @FXML
+    private StackPane overlay;
+    @FXML
+    private Label levelLabel;
 
     private boolean isShowing = false;
 
@@ -21,7 +23,8 @@ public class NextLevelScreenGraphicController {
 
     /**
      * Show the level transition screen with animation
-     * @param text The text to display (e.g., "LEVEL 1", "COMPLETE!")
+     *
+     * @param text       The text to display (e.g., "LEVEL 1", "COMPLETE!")
      * @param onComplete Callback when animation finishes
      */
     public void show(String text, Runnable onComplete) {

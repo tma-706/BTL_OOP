@@ -1,21 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<StackPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="org.arkanoid.arkanoid.myProject.System.Controller.Screen.PausedScreenGraphicController"
-            prefHeight="700" prefWidth="600.0"
-            stylesheets="@../stylesheets/PausedScreen.css">
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<StackPane xmlns:fx="http://javafx.com/fxml"
+           xmlns="http://javafx.com/javafx"
+           fx:controller="org.arkanoid.arkanoid.myProject.System.Controller.Screen.PausedScreenGraphicController"
+           prefHeight="700" prefWidth="600.0"
+           stylesheets="@../stylesheets/PausedScreen.css">
     <VBox fx:id="MainBox" alignment="CENTER" spacing="15" style="-fx-background-color: #1b1b1b; -fx-padding: 20;">
-        <Button fx:id="ResumeButton" text="RESUME" />
-        <Button fx:id="RestartButton" text="RESTART" />
-        <Button fx:id ="HelpButton" text="HELP" />
-        <Button fx:id="MainMenuButton" text="MAIN MENU" />
-        <Button fx:id="Exit" text="EXIT" />
+        <Button fx:id="ResumeButton" text="RESUME"/>
+        <Button fx:id="RestartButton" text="RESTART"/>
+        <Button fx:id="HelpButton" text="HELP"/>
+        <Button fx:id="MainMenuButton" text="MAIN MENU"/>
+        <Button fx:id="Exit" text="EXIT"/>
     </VBox>
 </StackPane>

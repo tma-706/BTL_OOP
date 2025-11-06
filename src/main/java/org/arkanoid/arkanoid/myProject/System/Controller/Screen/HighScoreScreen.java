@@ -19,21 +19,21 @@ public class HighScoreScreen {
         try {
             // Load FXML
             FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/org/arkanoid/arkanoid/FXML/HighScoreScreen.fxml")
+                    getClass().getResource("/org/arkanoid/arkanoid/FXML/HighScoreScreen.fxml")
             );
-            
+
             // Load the root node
             Parent root = loader.load();
-            
+
             // Get the controller
             controller = loader.getController();
-            
+
             // Initialize the controller with service
             controller.initScreen(service);
-            
+
             // Create scene
             scene = new Scene(root, width, height);
-            
+
         } catch (IOException e) {
             throw new RuntimeException("Failed to load HighScoreScreen.fxml", e);
         }

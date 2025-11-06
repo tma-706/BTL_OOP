@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LaserPowerUp extends PowerUp {
-    private long lastShotTime;
     private static final long SHOOT_INTERVAL = 1000; //  mỗi lần bắn
     private final List<Bullet> bullets = new ArrayList<>();
+    private long lastShotTime;
 
     public LaserPowerUp(int x, int y) {
         super(x, y, 50, 50);

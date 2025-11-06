@@ -11,36 +11,30 @@ import java.io.IOException;
 
 public class NameEntryScreen {
 
-    public interface Listener {
-        void onSubmit(String name);
-        void onSkip();
-    }
-
     private final Scene scene;
     private final NameEntryGraphicController controller;
     private final HighScoreService service;
-
     public NameEntryScreen(int width, int height, HighScoreService service) {
         this.service = service;
 
         try {
             // Load FXML
             FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/org/arkanoid/arkanoid/FXML/NameEntryScreen.fxml")
+                    getClass().getResource("/org/arkanoid/arkanoid/FXML/NameEntryScreen.fxml")
             );
-            
+
             // Load the root node
             Parent root = loader.load();
-            
+
             // Get the controller
             controller = loader.getController();
-            
+
             // Initialize the controller with service and initial score
             controller.initScreen(service, 0);
-            
+
             // Create scene
             scene = new Scene(root, width, height);
-            
+
         } catch (IOException e) {
             throw new RuntimeException("Failed to load NameEntryScreen.fxml", e);
         }
@@ -71,5 +65,11 @@ public class NameEntryScreen {
 
     public Scene getScene() {
         return scene;
+    }
+
+    public interface Listener {
+        void onSubmit(String name);
+
+        void onSkip();
     }
 }

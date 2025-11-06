@@ -10,27 +10,28 @@ import org.arkanoid.arkanoid.myProject.System.UserDatabase.HighScoreService;
 
 public class NameEntryGraphicController {
 
-    @FXML private Label titleLabel;
-    @FXML private Label scoreLabel;
-    @FXML private TextField nameField;
-    @FXML private Button saveBtn;
-    @FXML private Button skipBtn;
-    @FXML private Label statusLabel;
+    @FXML
+    private Label titleLabel;
+    @FXML
+    private Label scoreLabel;
+    @FXML
+    private TextField nameField;
+    @FXML
+    private Button saveBtn;
+    @FXML
+    private Button skipBtn;
+    @FXML
+    private Label statusLabel;
 
     private HighScoreService service;
     private Listener listener;
-
-    public interface Listener {
-        void onSubmit(String name);
-        void onSkip();
-    }
 
     @FXML
     public void initialize() {
         // Wire up button actions
         saveBtn.setOnAction(e -> handleSave());
         skipBtn.setOnAction(e -> handleSkip());
-        
+
         // Add enter key support for text field
         nameField.setOnAction(e -> handleSave());
     }
@@ -87,5 +88,11 @@ public class NameEntryGraphicController {
     public void setStatus(String msg, Color color) {
         statusLabel.setTextFill(color);
         statusLabel.setText(msg);
+    }
+
+    public interface Listener {
+        void onSubmit(String name);
+
+        void onSkip();
     }
 }

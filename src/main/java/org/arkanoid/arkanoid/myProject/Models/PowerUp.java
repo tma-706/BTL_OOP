@@ -1,10 +1,18 @@
 package org.arkanoid.arkanoid.myProject.Models;
 
-public class PowerUp extends GameObject{
+public class PowerUp extends GameObject {
     protected String type;
     protected int duration;
     protected boolean active = false;
     protected Object target;
+
+    public PowerUp(int x, int y, int width, int height) {
+        super(x, y, width, height);
+    }
+
+    public PowerUp() {
+        this(0, 0, 0, 0);
+    }
 
     public String getType() {
         return type;
@@ -22,13 +30,6 @@ public class PowerUp extends GameObject{
         this.duration = duration;
     }
 
-    public PowerUp(int x, int y, int width, int height) {
-        super(x, y, width, height);
-    }
-    public PowerUp(){
-        this(0,0,0,0);
-    }
-
     public boolean isActive() {
         return active;
     }
@@ -40,6 +41,7 @@ public class PowerUp extends GameObject{
             active = true;
         }
     }
+
     public void deactivate() {
         if (target != null) {
             removeEffect(target);
@@ -47,6 +49,7 @@ public class PowerUp extends GameObject{
         }
         active = false;
     }
+
     public void tick(Object target) {
         if (active) {
             duration--;
@@ -56,8 +59,12 @@ public class PowerUp extends GameObject{
             }
         }
     }
-    public void applyEffect(Object target){}
-    public void removeEffect(Object target){}
+
+    public void applyEffect(Object target) {
+    }
+
+    public void removeEffect(Object target) {
+    }
 
     @Override
     public void update() {

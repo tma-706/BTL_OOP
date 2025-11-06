@@ -8,20 +8,24 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
+
 import java.net.URL;
 
 public class SettingScreen {
     private final int width;
     private final int height;
     private final Scene scene;
+    private final ToggleButton musicToggle;
+    private final ToggleButton sfxToggle;
     private Runnable onBack;
     private java.util.function.Consumer<Boolean> onMusicToggle;
     private java.util.function.Consumer<Boolean> onSfxToggle;
-    private final ToggleButton musicToggle;
-    private final ToggleButton sfxToggle;
 
     public SettingScreen(int width, int height) {
         this.width = width;
@@ -89,7 +93,9 @@ public class SettingScreen {
         // === FOOTER - BACK BUTTON ===
         Button backBtn = new Button("BACK");
         backBtn.getStyleClass().add("purple-button");
-        backBtn.setOnAction(e -> { if (onBack != null) onBack.run(); });
+        backBtn.setOnAction(e -> {
+            if (onBack != null) onBack.run();
+        });
 
         HBox footer = new HBox(backBtn);
         footer.setAlignment(Pos.CENTER);
@@ -114,10 +120,21 @@ public class SettingScreen {
     }
 
     // === API ===
-    public Scene getScene() { return scene; }
-    public void setOnBack(Runnable onBack) { this.onBack = onBack; }
-    public void setOnMusicToggle(java.util.function.Consumer<Boolean> c) { this.onMusicToggle = c; }
-    public void setOnSfxToggle(java.util.function.Consumer<Boolean> c) { this.onSfxToggle = c; }
+    public Scene getScene() {
+        return scene;
+    }
+
+    public void setOnBack(Runnable onBack) {
+        this.onBack = onBack;
+    }
+
+    public void setOnMusicToggle(java.util.function.Consumer<Boolean> c) {
+        this.onMusicToggle = c;
+    }
+
+    public void setOnSfxToggle(java.util.function.Consumer<Boolean> c) {
+        this.onSfxToggle = c;
+    }
 
     public void setMusicState(boolean on) {
         musicToggle.setSelected(on);
@@ -129,6 +146,11 @@ public class SettingScreen {
         sfxToggle.setText(on ? "ON" : "OFF");
     }
 
-    public boolean isMusicOn() { return musicToggle.isSelected(); }
-    public boolean isSfxOn() { return sfxToggle.isSelected(); }
+    public boolean isMusicOn() {
+        return musicToggle.isSelected();
+    }
+
+    public boolean isSfxOn() {
+        return sfxToggle.isSelected();
+    }
 }

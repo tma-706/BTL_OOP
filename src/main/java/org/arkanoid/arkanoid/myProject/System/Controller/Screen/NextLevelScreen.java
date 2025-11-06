@@ -23,19 +23,19 @@ public class NextLevelScreen {
         try {
             // Load FXML
             FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/org/arkanoid/arkanoid/FXML/NextLevelScreen.fxml")
+                    getClass().getResource("/org/arkanoid/arkanoid/FXML/NextLevelScreen.fxml")
             );
-            
+
             // Load the overlay
             overlay = loader.load();
-            
+
             // Get the controller
             controller = loader.getController();
-            
+
             // Position the overlay in the center of the game pane
             overlay.setLayoutX(0);
             overlay.setLayoutY((double) Render.GAME_HEIGHT / 4);
-            
+
         } catch (IOException e) {
             throw new RuntimeException("Failed to load NextLevelScreen.fxml", e);
         }
@@ -43,7 +43,8 @@ public class NextLevelScreen {
 
     /**
      * Hiển thị màn hình "LEVEL X"
-     * @param text số level (1, 2, 3...)
+     *
+     * @param text       số level (1, 2, 3...)
      * @param onComplete callback khi xong (bắt đầu level mới)
      */
     public void show(String text, Runnable onComplete) {
@@ -51,9 +52,9 @@ public class NextLevelScreen {
         if (!gamePane.getChildren().contains(overlay)) {
             gamePane.getChildren().add(overlay);
         }
-        
+
         gamePane.setDisable(true);
-        
+
         // Trigger animation via controller
         controller.show(text, () -> {
             gamePane.getChildren().remove(overlay);

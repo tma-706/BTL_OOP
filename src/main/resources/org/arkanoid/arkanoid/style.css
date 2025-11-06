@@ -2,16 +2,19 @@
     -fx-font-family: "Minecraft";
     src: url('font/Minecraft.ttf');
 }
+
 #titleLabel {
--fx-font-size: 100px;
--fx-font-weight: bold;
--fx-text-fill: #00ffff;
--fx-font-family: "Arial Black";}
+    -fx-font-size: 100px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #00ffff;
+    -fx-font-family: "Arial Black";
+}
 
 .list-cell {
     fx-alignment: center;
     -fx-background-color: transparent;
 }
+
 .list-cell:filled {
     -fx-alignment: center;
 }

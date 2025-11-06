@@ -3,7 +3,6 @@ package org.arkanoid.arkanoid.myProject.System.Controller;
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameControl.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
-import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
 import org.arkanoid.arkanoid.myProject.View.Render;
 import org.arkanoid.arkanoid.myProject.View.StatusBar;
@@ -13,34 +12,16 @@ import java.util.List;
 
 public class GameManager extends StatesManager {
 
-    // === Fields ===
-    private Paddle paddle = (Paddle) GameObjectFactory.createGameObject("Paddle");
-    private Ball ball = (Ball) GameObjectFactory.createGameObject("Ball");
+    public static final int BALL_PADDLE_GAP = -1;
+    public static final int KEYBOARD_MOVE_SPEED = 8;
     private final List<Brick> bricks = new ArrayList<>();
     private final List<Bullet> bullets = new ArrayList<>();
     private final List<PowerUp> powerUps = new ArrayList<>();
     private final List<PowerUp> activePowerUps = new ArrayList<>();
-
-    private Render renderer;
-    private StatusBar statusBar;
-
     private final String[] maps = {
             "brick_1", "brick_2", "brick_3", "brick_4", "brick_5",
             "brick_6", "brick_7", "brick_8", "brick_9", "brick_10"
     };
-
-    private int currentMap = 0;
-    private int selectedLevelIdx = -1;
-    private NextLevelScreen nextLevelScreen;
-    private boolean isTransitioning = false;
-    private int score = 0;
-    private int lives = 3;
-
-    public static final int BALL_PADDLE_GAP = -1;
-    private int readyRollDir = 1;
-    private int readyRollSpeed = 1;
-    public static final int KEYBOARD_MOVE_SPEED = 8;
-
     // === Submodules ===
     private final InitControl initControl = new InitControl(this);
     private final InputControl inputControl = new InputControl(this);
@@ -48,6 +29,19 @@ public class GameManager extends StatesManager {
     private final CollisionControl collisionControl = new CollisionControl(this);
     private final PowerUpControl powerUpControl = new PowerUpControl(this);
     private final LevelControl levelControl = new LevelControl(this);
+    // === Fields ===
+    private Paddle paddle = (Paddle) GameObjectFactory.createGameObject("Paddle");
+    private Ball ball = (Ball) GameObjectFactory.createGameObject("Ball");
+    private Render renderer;
+    private StatusBar statusBar;
+    private int currentMap = 0;
+    private int selectedLevelIdx = -1;
+    private NextLevelScreen nextLevelScreen;
+    private boolean isTransitioning = false;
+    private int score = 0;
+    private int lives = 3;
+    private int readyRollDir = 1;
+    private int readyRollSpeed = 1;
 
     // === Core Methods ===
     @Override

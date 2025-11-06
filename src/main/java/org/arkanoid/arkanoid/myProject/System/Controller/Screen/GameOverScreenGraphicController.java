@@ -6,17 +6,16 @@ import javafx.scene.control.Label;
 
 public class GameOverScreenGraphicController {
 
-    @FXML private Label titleLabel;
-    @FXML private Label askLabel;
-    @FXML private Button yesBtn;
-    @FXML private Button noBtn;
+    @FXML
+    private Label titleLabel;
+    @FXML
+    private Label askLabel;
+    @FXML
+    private Button yesBtn;
+    @FXML
+    private Button noBtn;
 
     private Listener listener;
-
-    public interface Listener {
-        void onRetry();
-        void onMenu();
-    }
 
     @FXML
     public void initialize() {
@@ -43,5 +42,11 @@ public class GameOverScreenGraphicController {
 
     public void setListener(Listener listener) {
         this.listener = listener;
+    }
+
+    public interface Listener {
+        void onRetry();
+
+        void onMenu();
     }
 }

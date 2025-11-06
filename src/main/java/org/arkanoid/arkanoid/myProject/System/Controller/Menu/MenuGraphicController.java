@@ -1,11 +1,8 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.collections.FXCollections;
 import javafx.util.Callback;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
@@ -15,15 +12,12 @@ import java.util.Map;
 import java.util.Optional;
 
 public class MenuGraphicController {
-    @FXML
-    private Label statusLabel;
-
-    @FXML
-    private ListView<String> menuList;
-
     // Map tên item -> hành vi
     private final Map<String, Runnable> actions = new LinkedHashMap<>();
-
+    @FXML
+    private Label statusLabel;
+    @FXML
+    private ListView<String> menuList;
     // Callback được inject từ MenuManager/GameWorldManager
     private Runnable onOpenSettings;
     private Runnable onStartNewGame;
@@ -181,10 +175,12 @@ public class MenuGraphicController {
     private void handleButtonClick() {
         handleStartGame();
     }
+
     @FXML
     private void handleInstructions() {
         handleContinue();
     }
+
     @FXML
     private void handleExitLegacy() { // nếu FXML cũ còn gọi #handleExit
         handleExit();

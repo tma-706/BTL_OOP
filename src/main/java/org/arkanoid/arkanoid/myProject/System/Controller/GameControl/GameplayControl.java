@@ -1,8 +1,11 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
-import org.arkanoid.arkanoid.myProject.Models.*;
-import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
+import org.arkanoid.arkanoid.myProject.Models.Brick;
+import org.arkanoid.arkanoid.myProject.Models.Bullet;
+import org.arkanoid.arkanoid.myProject.Models.Paddle;
+import org.arkanoid.arkanoid.myProject.Models.PowerUp;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 

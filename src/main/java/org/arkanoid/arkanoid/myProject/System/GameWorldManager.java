@@ -7,18 +7,20 @@ import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelConfig;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.LevelSelectScreen;
 import org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.Screen.*;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 import org.arkanoid.arkanoid.myProject.System.UserDatabase.HighScoreService;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NameEntryScreen;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.util.Arrays;
 import java.util.List;
 
 public class GameWorldManager {
+    // Vùng nút "Pause" ở góc phải trên
+    private static final int PAUSE_BTN_SIZE = 40;
+    private static final int PAUSE_BTN_MARGIN = 10;
+    private final HighScoreService highScoreService = new HighScoreService("https://charlottedev.me/");
     private GameManager gameManager;
     private MenuManager menu;
     private Scene scene;
@@ -26,9 +28,6 @@ public class GameWorldManager {
     private Scene gameplayScene;
     private Scene menuScene;
     private GameOverScreen gameOverScreen;
-    // Vùng nút "Pause" ở góc phải trên
-    private static final int PAUSE_BTN_SIZE = 40;
-    private static final int PAUSE_BTN_MARGIN = 10;
     // Latch chống toggle liên tục khi giữ phím/chuột
     private boolean pauseToggleLatch = false;
     private PausedScreen pauseScreen;
@@ -44,9 +43,8 @@ public class GameWorldManager {
     private boolean helpToggleLatch = false;
     private Scene prevSceneForHelp = null;
     private GameState prevStateForHelp = null;
-
-    private LevelProgress levelProgress = new LevelProgress();
-    private List<LevelConfig> levelList = Arrays.asList(
+    private final LevelProgress levelProgress = new LevelProgress();
+    private final List<LevelConfig> levelList = Arrays.asList(
             new LevelConfig(0, "NEON ROSE", "brick_1", 1.00, 1.00, 1.00),
             new LevelConfig(1, "CORAL BAY", "brick_2", 1.10, 0.95, 1.10),
             new LevelConfig(2, "ANCIENT RUINS", "brick_3", 1.20, 0.90, 1.20),
@@ -55,13 +53,19 @@ public class GameWorldManager {
             new LevelConfig(5, "CRYSTAL PEAK", "brick_6", 1.60, 0.75, 1.55)
     );
     private NameEntryScreen nameEntryScreen;
-    private final HighScoreService highScoreService = new HighScoreService("https://charlottedev.me/");
-
-    private enum PostNameAction { RETRY, MENU }
     private PostNameAction pendingPostNameAction = PostNameAction.MENU;
+
+    public GameWorldManager() {
+        this.currentState = CurrentState.getGameState();
+        nameEntryScreen = new NameEntryScreen(Render.GAME_WIDTH, Render.GAME_HEIGHT, highScoreService);  // Inject service
+    }
 
     public Scene getActiveScene() {
         return scene;
+    }
+
+    public void setActiveScene(Scene scene) {
+        this.scene = scene;
     }
 
     public GameManager getGameManager() {
@@ -72,17 +76,8 @@ public class GameWorldManager {
         this.gameManager = gameManager;
     }
 
-    public GameWorldManager() {
-        this.currentState = CurrentState.getGameState();
-        nameEntryScreen = new NameEntryScreen(Render.GAME_WIDTH, Render.GAME_HEIGHT, highScoreService);  // Inject service
-    }
-
     public void setPrimaryInputHandling(Scene scene) {
         InputHandler.getInstance().setScene(scene);
-    }
-
-    public void setActiveScene(Scene scene) {
-        this.scene = scene;
     }
 
     public void initMenuManager() {
@@ -97,7 +92,6 @@ public class GameWorldManager {
             menuScene = menu.initMenuScene();
         }
     }
-
 
     public void initGameplayManager() {
         if (gameManager == null) {
@@ -156,7 +150,7 @@ public class GameWorldManager {
             int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
             int h = Render.GAME_HEIGHT;
             pauseScreen = new PausedScreen();
-            pauseScreen.initPauseScene(w,h);
+            pauseScreen.initPauseScene(w, h);
 
             // Gắn callback cho các nút
             pauseScreen.setOnResume(() -> {
@@ -218,8 +212,8 @@ public class GameWorldManager {
                 public void onPlay(LevelConfig selected) {
                     // Khởi chạy level với độ khó đã chọn
                     ensureGameplayInitialized();
-                    gameManager.startLevel(selected.mapFile, selected.ballSpeedMul,
-                            selected.paddleWidthMul, selected.brickHpMul);
+                    gameManager.startLevel(selected.mapFile(), selected.ballSpeedMul(),
+                            selected.paddleWidthMul(), selected.brickHpMul());
                     applyActiveScene(gameplayScene);
                     gameManager.showLevelPopup();
                     CurrentState.setGameState(GameState.READY);
@@ -302,7 +296,6 @@ public class GameWorldManager {
         nameEntryScreen.setStatus("", javafx.scene.paint.Color.ORANGE);
     }
 
-
     // Khởi tạo SettingScreen và gắn callback
     private void ensureSettingInitialized() {
         if (settingScreen == null) {
@@ -349,7 +342,6 @@ public class GameWorldManager {
         }
     }
 
-
     private void executePendingAction() {
         if (pendingPostNameAction == PostNameAction.RETRY) {
             ensureGameplayInitialized();
@@ -384,7 +376,6 @@ public class GameWorldManager {
         CurrentState.setGameState(GameState.PAUSED);
         currentState = GameState.PAUSED;
     }
-
 
     public void switchToMenu() {
         ensureMenuInitialized();
@@ -455,7 +446,6 @@ public class GameWorldManager {
         prevStateForHelp = null;
     }
 
-
     // Mở Highscore (kéo dữ liệu top 10 mỗi lần mở)
     private void switchToHighscore() {
         ensureHighscoreInitialized();
@@ -485,7 +475,6 @@ public class GameWorldManager {
         }
     }
 
-
     // Kiểm tra click trong vùng nút pause (góc phải trên của scene)
     // Kiểm tra click trong vùng nút pause (góc phải trên của scene)
     private boolean isPauseButtonClicked() {
@@ -509,7 +498,6 @@ public class GameWorldManager {
         }
         return false;
     }
-
 
     // Gom logic phát hiện yêu cầu toggle pause từ P/ESC hoặc click nút
     private boolean isPauseToggleRequest() {
@@ -538,7 +526,6 @@ public class GameWorldManager {
         }
         return false;
     }
-
 
     public void updateGameWorld() {
         GameState state = CurrentState.getGameState();
@@ -596,4 +583,7 @@ public class GameWorldManager {
 
         }
     }
+
+
+    private enum PostNameAction {RETRY, MENU}
 }

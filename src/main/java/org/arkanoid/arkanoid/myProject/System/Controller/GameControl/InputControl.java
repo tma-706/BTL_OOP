@@ -1,6 +1,8 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
-import org.arkanoid.arkanoid.myProject.System.Controller.*;
+import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.InputHandler;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
@@ -33,11 +35,9 @@ public class InputControl {
 
         if (InputHandler.getInstance().isMouseMoved()) {
             gm.getPaddle().moveTo((int) InputHandler.getInstance().getMouseX());
-        }
-        else if (isReady && InputHandler.getInstance().isMousePressed()) {
+        } else if (isReady && InputHandler.getInstance().isMousePressed()) {
             gm.startGameplay();
-        }
-        else if (InputHandler.getInstance().isAnyKeyPressed()) {
+        } else if (InputHandler.getInstance().isAnyKeyPressed()) {
             switch (InputHandler.getInstance().getLastPressedKey()) {
                 case LEFT, A -> movePaddleBy(-GameManager.KEYBOARD_MOVE_SPEED);
                 case RIGHT, D -> movePaddleBy(GameManager.KEYBOARD_MOVE_SPEED);

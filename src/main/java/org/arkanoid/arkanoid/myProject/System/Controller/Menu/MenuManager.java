@@ -11,17 +11,20 @@ import java.io.IOException;
 
 public class MenuManager {
 
-    // Keep the scene object after it's loaded
-    private Scene scene = null;
     Render render = new Render();
     MenuGraphicController controller = new MenuGraphicController();
     GameState gameState = null;
+    // Keep the scene object after it's loaded
+    private Scene scene = null;
     // Callback mở Setting và game actions (có thể set trước hoặc sau khi init)
     private Runnable onOpenSettings;
     private Runnable onStartNewGame;
     private Runnable onContinueGame;
     private Runnable onOpenHighscore;
     private Runnable onOpenHelp;
+
+    public MenuManager() {
+    }
 
     // A "getter" that also loads the scene if it hasn't been loaded yet (lazy loading)
     public Scene initMenuScene() {
@@ -47,14 +50,13 @@ public class MenuManager {
                         controller.setOnOpenHelp(onOpenHelp);
                     }
                 }
-                scene = new Scene(root, render.GAME_WIDTH + render.STATUS_WIDTH, Render.GAME_HEIGHT);
+                scene = new Scene(root, Render.GAME_WIDTH + Render.STATUS_WIDTH, Render.GAME_HEIGHT);
             } catch (IOException e) {
                 throw new RuntimeException("Failed to load Menu.fxml", e);
             }
         }
         return scene;
     }
-
 
     public void switchToMenu(Stage stage) {
         stage.setScene(initMenuScene());
@@ -88,8 +90,5 @@ public class MenuManager {
     public void setOnOpenHelp(Runnable onOpenHelp) { // NEW
         this.onOpenHelp = onOpenHelp;
         if (controller != null) controller.setOnOpenHelp(onOpenHelp);
-    }
-
-    public MenuManager() {
     }
 }

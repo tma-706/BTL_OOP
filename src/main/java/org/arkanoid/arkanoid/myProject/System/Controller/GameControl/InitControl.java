@@ -1,9 +1,9 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
+import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
-import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
@@ -38,8 +38,7 @@ public class InitControl {
 
         if (gm.getRenderer() == null) {
             initRenderer();
-        }
-        else {
+        } else {
             gm.getRenderer().clearImages();
             gm.getRenderer().removeStatusText();
         }
@@ -115,8 +114,7 @@ public class InitControl {
                 row++;
             }
 
-        }
-        catch (IOException e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
@@ -150,8 +148,7 @@ public class InitControl {
         if (nextX <= leftBound) {
             nextX = leftBound;
             gm.setReadyRollDir(1); // đảo hướng sang phải
-        }
-        else if (nextX >= rightBound) {
+        } else if (nextX >= rightBound) {
             nextX = rightBound;
             gm.setReadyRollDir(-1); // đảo hướng sang trái
         }

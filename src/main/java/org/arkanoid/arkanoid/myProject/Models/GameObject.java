@@ -3,6 +3,17 @@ package org.arkanoid.arkanoid.myProject.Models;
 public abstract class GameObject {
     private int x, y, width, height;
 
+    public GameObject() {
+        this(0, 0, 0, 0);
+    }
+
+    public GameObject(int x, int y, int width, int height) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+    }
+
     public int getX() {
         return x;
     }
@@ -32,17 +43,6 @@ public abstract class GameObject {
     }
 
     public void setHeight(int height) {
-        this.height = height;
-    }
-
-    public GameObject() {
-        this(0, 0, 0, 0);
-    }
-
-    public GameObject(int x, int y, int width, int height) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
         this.height = height;
     }
 

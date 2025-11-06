@@ -8,18 +8,23 @@ import org.arkanoid.arkanoid.myProject.View.Render;
 
 public class PausedScreen {
 
-    private Scene scene;
-
     private static PausedScreen instance;
+    private Scene scene;
     // Callback có thể gắn từ bên ngoài
-    private Runnable onResume = () -> {};
-    private Runnable onRestart = () -> {};
-    private Runnable onHelp = () -> {};
-    private Runnable onMainMenu = () -> {};
-    private Runnable onExit = () -> {};
+    private Runnable onResume = () -> {
+    };
+    private Runnable onRestart = () -> {
+    };
+    private Runnable onHelp = () -> {
+    };
+    private Runnable onMainMenu = () -> {
+    };
+    private Runnable onExit = () -> {
+    };
     private PausedScreenGraphicController controller;
 
-    public PausedScreen() {}
+    public PausedScreen() {
+    }
 
     public void initPauseScene(int width, int height) {
         if (scene == null) {
@@ -37,7 +42,7 @@ public class PausedScreen {
                 controller.setOnMainMenu(() -> onMainMenu.run());
                 controller.setOnExit(() -> onExit.run());
 
-                scene = new Scene(root, width,height);
+                scene = new Scene(root, width, height);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -52,26 +57,31 @@ public class PausedScreen {
     }
 
     public void setOnResume(Runnable onResume) {
-        this.onResume = onResume != null ? onResume : () -> {};
+        this.onResume = onResume != null ? onResume : () -> {
+        };
     }
 
     @FXML
     public void setOnRestart(Runnable onRestart) {
-        this.onRestart = onRestart != null ? onRestart : () -> {};
+        this.onRestart = onRestart != null ? onRestart : () -> {
+        };
     }
 
     @FXML
     public void setOnHelp(Runnable onHelp) {
-        this.onHelp = onHelp != null ? onHelp : () -> {};
+        this.onHelp = onHelp != null ? onHelp : () -> {
+        };
     }
 
     @FXML
     public void setOnMainMenu(Runnable onMainMenu) {
-        this.onMainMenu = onMainMenu != null ? onMainMenu : () -> {};
+        this.onMainMenu = onMainMenu != null ? onMainMenu : () -> {
+        };
     }
 
     @FXML
     public void setOnExit(Runnable onExit) {
-        this.onExit = onExit != null ? onExit : () -> {};
+        this.onExit = onExit != null ? onExit : () -> {
+        };
     }
 }

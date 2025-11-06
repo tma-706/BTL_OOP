@@ -13,6 +13,10 @@ public class Main extends Application {
     private static GameWorldManager gameWorldManager;
     private static Stage primaryStage;
 
+    public static void main(String[] args) {
+        launch(args);
+    }
+
     public void startGameLoop() {
         if (gameLoop != null) return;
         gameLoop =
@@ -61,10 +65,5 @@ public class Main extends Application {
         // Dọn audio khi thoát game
         MusicService.getInstance().shutdown();
         super.stop();
-    }
-
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }

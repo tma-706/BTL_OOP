@@ -1,9 +1,10 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
-import org.arkanoid.arkanoid.myProject.Models.*;
+import org.arkanoid.arkanoid.myProject.Models.ExpandPaddlePowerUp;
+import org.arkanoid.arkanoid.myProject.Models.FastBallPowerUp;
+import org.arkanoid.arkanoid.myProject.Models.LaserPowerUp;
+import org.arkanoid.arkanoid.myProject.Models.PowerUp;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
-
-import java.util.ArrayList;
 
 public class PowerUpControl {
 
@@ -39,15 +40,12 @@ public class PowerUpControl {
 
                         i--;
                         continue;
-                    }
-                    else {
+                    } else {
                         pu.activate(gm.getPaddle());
                     }
-                }
-                else if (pu instanceof FastBallPowerUp) {
+                } else if (pu instanceof FastBallPowerUp) {
                     pu.activate(gm.getBall());
-                }
-                else if (pu instanceof LaserPowerUp) {
+                } else if (pu instanceof LaserPowerUp) {
                     pu.activate(gm.getPaddle());
                 }
 
@@ -77,11 +75,9 @@ public class PowerUpControl {
 
             if (pu instanceof ExpandPaddlePowerUp) {
                 pu.tick(gm.getPaddle());
-            }
-            else if (pu instanceof FastBallPowerUp) {
+            } else if (pu instanceof FastBallPowerUp) {
                 pu.tick(gm.getBall());
-            }
-            else if (pu instanceof LaserPowerUp laser) {
+            } else if (pu instanceof LaserPowerUp laser) {
                 pu.tick(gm.getPaddle());
 
                 // Thu thập đạn laser và thêm vào danh sách global
