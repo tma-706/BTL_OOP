@@ -141,4 +141,7 @@ public class GameManager extends StatesManager {
         levelControl.startLevel(mapFile, ballSpeedMul, paddleWidthMul, brickHpMul);
     }
 
+    public void showLevelPopup() {
+        levelControl.showLevelPopup(getCurrentLevelNumber());
+    }
 }
