@@ -1,6 +1,6 @@
 package org.arkanoid.arkanoid.myProject.Models;
 
-public abstract class MovableObject extends GameObject implements Publisher {
+public abstract class MovableObject extends GameObject {
     private int velocityX, velocityY;
 
     public int getVelocityX() {
