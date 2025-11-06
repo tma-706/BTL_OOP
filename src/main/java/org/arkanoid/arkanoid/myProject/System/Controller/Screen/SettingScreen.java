@@ -6,9 +6,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
 
@@ -22,14 +23,15 @@ import java.util.function.Consumer;
  * đồng thời quay lại màn hình trước đó thông qua nút "BACK".
  */
 public class SettingScreen {
+
     private final int width;
     private final int height;
     private final Scene scene;
+
     private Runnable onBack;
     private Consumer<Boolean> onMusicToggle;
     private Consumer<Boolean> onSfxToggle;
     private final ToggleButton musicToggle;
-    private final ToggleButton sfxToggle;
 
     /**
      * Khởi tạo màn hình cài đặt với kích thước cho trước.
@@ -41,48 +43,33 @@ public class SettingScreen {
         this.width = width;
         this.height = height;
 
-        // === ẢNH NỀN ===
-        Image bgImage = ImageLoader.getInstance().loadFromFileName("setting_scr.png");
-        ImageView bgView = new ImageView(bgImage);
-        bgView.setFitWidth(width);
-        bgView.setFitHeight(height);
-        bgView.setPreserveRatio(false);
-
-        StackPane rootPane = new StackPane();
-        rootPane.getChildren().add(bgView);
-
         BorderPane root = new BorderPane();
-        rootPane.getChildren().add(root);
+        root.setPrefSize(width, height);
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #0f0f12, #1a1a22);");
 
-        // === MUSIC ROW ===
+        // Header
+        Label title = new Label("Settings");
+        title.setTextFill(Color.WHITE);
+        title.setFont(Font.font("Arial", 36));
+
+        HBox header = new HBox(title);
+        header.setAlignment(Pos.CENTER);
+        header.setPadding(new Insets(30, 20, 20, 20));
+
+        // Body
         Label musicLabel = new Label("Music");
-        musicLabel.getStyleClass().add("glow-text");
+        musicLabel.setTextFill(Color.LIGHTGRAY);
+        musicLabel.setFont(Font.font("Arial", 20));
 
-        musicToggle = new ToggleButton("OFF");
-        musicToggle.getStyleClass().add("toggle-button");
-        musicToggle.setPrefSize(160, 60);
+        musicToggle = new ToggleButton("Music: OFF");
+        musicToggle.setPrefWidth(180);
         musicToggle.setFocusTraversable(false);
         musicToggle.setOnAction(e -> {
             boolean on = musicToggle.isSelected();
-            musicToggle.setText(on ? "ON" : "OFF");
-            if (onMusicToggle != null) onMusicToggle.accept(on);
-        });
-
-        HBox musicRow = new HBox(20, musicLabel, musicToggle);
-        musicRow.setAlignment(Pos.CENTER);
-
-        // === SOUND ROW ===
-        Label sfxLabel = new Label("Sound");
-        sfxLabel.getStyleClass().add("glow-text");
-
-        sfxToggle = new ToggleButton("ON");
-        sfxToggle.getStyleClass().add("toggle-button");
-        sfxToggle.setPrefSize(160, 60);
-        sfxToggle.setFocusTraversable(false);
-        sfxToggle.setOnAction(e -> {
-            boolean on = sfxToggle.isSelected();
-            sfxToggle.setText(on ? "ON" : "OFF");
-            if (onSfxToggle != null) onSfxToggle.accept(on);
+            updateToggleText(on);
+            if (onMusicToggle != null) {
+                onMusicToggle.accept(on);
+            }
         });
 
         HBox sfxRow = new HBox(20, sfxLabel, sfxToggle);
@@ -96,9 +83,9 @@ public class SettingScreen {
         VBox.setMargin(body, new Insets(150, 0, 0, 0));
         body.setStyle("-fx-background-color: rgba(30, 30, 40, 0.7); -fx-background-radius: 15;");
 
-        VBox centerBox = new VBox(40, body);
-        centerBox.setAlignment(Pos.CENTER);
-        root.setCenter(centerBox);
+        VBox centerBox = new VBox(20, header, body);
+        centerBox.setAlignment(Pos.TOP_CENTER);
+        centerBox.setPadding(new Insets(10, 10, 10, 10));
 
         // === FOOTER ===
         Button backBtn = new Button("BACK");
@@ -111,7 +98,6 @@ public class SettingScreen {
         footer.setAlignment(Pos.CENTER);
         footer.setPadding(new Insets(0, 0, 60, 0));
         root.setBottom(footer);
-        StackPane.setAlignment(footer, Pos.BOTTOM_CENTER);
 
         // === SCENE ===
         this.scene = new Scene(rootPane, width, height);
@@ -125,7 +111,6 @@ public class SettingScreen {
 
         // === TRẠNG THÁI MẶC ĐỊNH ===
         setMusicState(false);
-        setSfxState(true);
     }
 
     /** @return Scene đại diện cho màn hình cài đặt. */
@@ -151,7 +136,7 @@ public class SettingScreen {
     /** Cập nhật trạng thái nút nhạc. */
     public void setMusicState(boolean on) {
         musicToggle.setSelected(on);
-        musicToggle.setText(on ? "ON" : "OFF");
+        updateToggleText(on);
     }
 
     /** Cập nhật trạng thái nút âm thanh. */

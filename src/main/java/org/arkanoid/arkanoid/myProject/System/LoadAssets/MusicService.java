@@ -26,9 +26,6 @@ public final class MusicService {
     private volatile MediaPlayer bgmPlayer;
     private volatile String currentBgmResource;
 
-    // THAY ĐỔI TẬN GỐC: DÙNG CÔNG TẮC!
-    private volatile boolean bgmEnabled = true;
-    private volatile boolean sfxEnabled = true;
     private volatile double bgmVolume = 0.7;
     private volatile double sfxVolume = 0.9;
 
@@ -84,7 +81,7 @@ public final class MusicService {
             MediaPlayer player = new MediaPlayer(media);
             player.setCycleCount(MediaPlayer.INDEFINITE);
             double v = (volume >= 0.0 && volume <= 1.0) ? volume : bgmVolume;
-            player.setVolume(bgmEnabled ? v : 0.0);
+            player.setVolume(v);
             player.setOnError(() -> System.err.println("[MusicService] BGM error: " + player.getError()));
 
             player.play();
@@ -114,14 +111,14 @@ public final class MusicService {
      * @param volume 0..1
      */
     public void setBgmVolume(double volume) {
-        bgmVolume = clamp01(volume);
+        double v = clamp01(volume);
+        bgmVolume = v;
         Platform.runLater(() -> {
             if (bgmPlayer != null) {
-                bgmPlayer.setVolume(bgmEnabled ? bgmVolume : 0.0);
+                bgmPlayer.setVolume(v);
             }
         });
     }
-
 
     public double getBgmVolume() {
         return bgmVolume;
@@ -133,7 +130,6 @@ public final class MusicService {
      * @param volume nếu < 0 thì dùng sfxVolume hiện tại
      */
     public void playSfx(String resourcePath, double volume) {
-        if (!sfxEnabled) return;
         Objects.requireNonNull(resourcePath, "resourcePath");
         URL url = resolveResource(resourcePath);
 
@@ -196,20 +192,4 @@ public final class MusicService {
         if (v > 1.0) return 1.0;
         return v;
     }
-
-    public void setBgmEnabled(boolean on) {
-        bgmEnabled = on;
-        if (bgmPlayer != null) {
-            bgmPlayer.setVolume(on ? bgmVolume : 0.0);
-        }
-    }
-
-    public boolean isBgmEnabled() { return bgmEnabled; }
-
-    public void setSfxEnabled(boolean on) {
-        sfxEnabled = on;
-        if (!on) stopAllSfx();
-    }
-
-    public boolean isSfxEnabled() { return sfxEnabled; }
 }
