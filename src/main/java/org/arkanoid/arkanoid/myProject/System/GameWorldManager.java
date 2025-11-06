@@ -7,10 +7,12 @@ import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelConfig;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.*;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.LevelSelectScreen;
 import org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuManager;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.*;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 import org.arkanoid.arkanoid.myProject.System.UserDatabase.HighScoreService;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NameEntryScreen;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.util.Arrays;
@@ -33,8 +35,8 @@ public class GameWorldManager {
     private LevelSelectScreen levelSelectScreen;
     // Setting screen + nhạc
     private SettingScreen settingScreen;
-    private boolean musicEnabled = true;
     private double volumeBeforeMute = 0.7;
+    private double volumeBeforeSfxMute = 0.8;
     // Highscore screen
     private HighScoreScreen highScoreScreen;
     // Help screen
@@ -57,6 +59,7 @@ public class GameWorldManager {
 
     private enum PostNameAction { RETRY, MENU }
     private PostNameAction pendingPostNameAction = PostNameAction.MENU;
+
     public Scene getActiveScene() {
         return scene;
     }
@@ -122,6 +125,7 @@ public class GameWorldManager {
             gameplayScene.setFill(javafx.scene.paint.Color.BLACK);
         }
         applyActiveScene(gameplayScene);
+        gameManager.showLevelPopup();
         CurrentState.setGameState(GameState.READY);
         currentState = GameState.READY;
         gameManager.drawAll();
@@ -129,18 +133,10 @@ public class GameWorldManager {
 
     // Tiếp tục game đang dở, set RUNNING và quay lại gameplayScene
     private void continueGameFromMenu() {
+        ensureGameplayInitialized();
+        applyActiveScene(gameplayScene);
+        CurrentState.setGameState(GameState.RUNNING);
         currentState = GameState.RUNNING;
-        if (gameManager.getCurrentLevelNumber() > 0) { // Check nếu có ongoing level
-            gameManager.getInitControl().positionBallOnPaddle(); // Reset ball vị trí
-            gameManager.ball.setVelocityX(0); // Set vel về 0 (giả sử Ball có setter)
-            gameManager.ball.setVelocityY(0);
-            ensureGameplayInitialized();
-            applyActiveScene(gameplayScene);
-            CurrentState.setGameState(GameState.READY); // Set READY để animate ball
-        } else {
-            // Nếu chưa có level, fallback to new game hoặc menu
-            switchToMenu();
-        }
     }
 
     private void ensureMenuInitialized() {
@@ -159,7 +155,8 @@ public class GameWorldManager {
         if (pauseScreen == null) {
             int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
             int h = Render.GAME_HEIGHT;
-            pauseScreen = new PausedScreen(w, h);
+            pauseScreen = new PausedScreen();
+            pauseScreen.initPauseScene(w,h);
 
             // Gắn callback cho các nút
             pauseScreen.setOnResume(() -> {
@@ -224,6 +221,7 @@ public class GameWorldManager {
                     gameManager.startLevel(selected.mapFile, selected.ballSpeedMul,
                             selected.paddleWidthMul, selected.brickHpMul);
                     applyActiveScene(gameplayScene);
+                    gameManager.showLevelPopup();
                     CurrentState.setGameState(GameState.READY);
                     currentState = GameState.READY;
                 }
@@ -312,26 +310,40 @@ public class GameWorldManager {
             int h = Render.GAME_HEIGHT;
             settingScreen = new SettingScreen(w, h);
 
-            // Đồng bộ trạng thái ban đầu theo volume hiện tại (>0 coi như ON)
-            MusicService audio = MusicService.getInstance();
-            musicEnabled = audio.getBgmVolume() > 0.001;
-            volumeBeforeMute = Math.max(audio.getBgmVolume(), 0.7);
-            settingScreen.setMusicState(musicEnabled);
+            MusicService svc = MusicService.getInstance();
 
+            // Lấy trạng thái thật từ MusicService
+            boolean musicOn = svc.isBgmEnabled();
+            boolean sfxOn = svc.isSfxEnabled();
+
+            // Đồng bộ giao diện
+            settingScreen.setMusicState(musicOn);
+            settingScreen.setSfxState(sfxOn);
+
+            // Gắn nút Back
             settingScreen.setOnBack(this::switchToMenu);
+
+            // NÚT MUSIC – lưu volume trước khi tắt
             settingScreen.setOnMusicToggle(on -> {
-                MusicService svc = MusicService.getInstance();
+                if (!on && svc.getBgmVolume() > 0.001) {
+                    volumeBeforeMute = svc.getBgmVolume(); // LƯU VOLUME CŨ
+                }
+                svc.setBgmEnabled(on);
                 if (on) {
-                    // Bật lại: khôi phục volume trước khi mute hoặc mặc định 0.7
-                    double v = (volumeBeforeMute > 0.001) ? volumeBeforeMute : 0.7;
+                    double v = volumeBeforeMute > 0.001 ? volumeBeforeMute : 0.7;
                     svc.setBgmVolume(v);
-                    musicEnabled = true;
-                } else {
-                    // Tắt: lưu volume hiện tại rồi set 0
-                    double cur = svc.getBgmVolume();
-                    if (cur > 0.001) volumeBeforeMute = cur;
-                    svc.setBgmVolume(0.0);
-                    musicEnabled = false;
+                }
+            });
+
+            // NÚT SFX – giống hệt
+            settingScreen.setOnSfxToggle(on -> {
+                if (!on && svc.getSfxVolume() > 0.001) {
+                    volumeBeforeSfxMute = svc.getSfxVolume(); // LƯU VOLUME CŨ
+                }
+                svc.setSfxEnabled(on);
+                if (on) {
+                    double v = volumeBeforeSfxMute > 0.001 ? volumeBeforeSfxMute : 0.8;
+                    svc.setSfxVolume(v);
                 }
             });
         }

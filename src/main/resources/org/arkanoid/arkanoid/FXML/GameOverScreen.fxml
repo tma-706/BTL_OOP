@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml"
+           fx:controller="org.arkanoid.arkanoid.myProject.System.Controller.Screen.GameOverScreenGraphicController"
+           stylesheets="@../stylesheets/GameOverScreen.css"
+           fx:id="rootPane">
+
+    <VBox fx:id="panel" alignment="CENTER_LEFT" spacing="16" styleClass="panel">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+
+        <Label fx:id="titleLabel" text="GAME OVER" styleClass="title"/>
+
+        <Label fx:id="askLabel" text="RETRY?" styleClass="ask"/>
+
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Button fx:id="yesBtn" text="YES" styleClass="action-button"/>
+            <Button fx:id="noBtn" text="NO" styleClass="action-button"/>
+        </HBox>
+
+    </VBox>
+
+</StackPane>

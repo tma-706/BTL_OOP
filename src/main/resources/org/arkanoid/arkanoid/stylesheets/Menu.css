@@ -1,0 +1,46 @@
+@font-face {
+    -fx-font-family: "Minecraft";
+    src: url('../font/Minecraft.ttf');
+}
+#titleLabel {
+-fx-font-size: 100px;
+-fx-font-weight: bold;
+-fx-text-fill: #00ffff;
+-fx-font-family: "Arial Black";}
+
+.list-cell {
+    fx-alignment: center;
+    -fx-background-color: transparent;
+}
+.list-cell:filled {
+    -fx-alignment: center;
+}
+
+#menuList {
+    -fx-background-color: #1b1b1b;
+    -fx-pref-height: 500;
+    -fx-padding: 40;
+    -fx-pref-width: 500;
+    -fx-alignment: center;
+}
+
+.button {
+    -fx-background-color: #D5BAFF; /* Tím royal */
+    -fx-text-fill: #FFD700; /* Vàng pastel */
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 45;
+    -fx-background-radius: 30;
+    -fx-effect: dropshadow(gaussian, #6D28D9, 12, 0.4, 0, 4);
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.button:pressed {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
