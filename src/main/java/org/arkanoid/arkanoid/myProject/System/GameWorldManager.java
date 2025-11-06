@@ -125,6 +125,7 @@ public class GameWorldManager {
             gameplayScene.setFill(javafx.scene.paint.Color.BLACK);
         }
         applyActiveScene(gameplayScene);
+        gameManager.showLevelPopup();
         CurrentState.setGameState(GameState.READY);
         currentState = GameState.READY;
         gameManager.drawAll();
@@ -219,6 +220,7 @@ public class GameWorldManager {
                     gameManager.startLevel(selected.mapFile, selected.ballSpeedMul,
                             selected.paddleWidthMul, selected.brickHpMul);
                     applyActiveScene(gameplayScene);
+                    gameManager.showLevelPopup();
                     CurrentState.setGameState(GameState.READY);
                     currentState = GameState.READY;
                 }
