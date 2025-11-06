@@ -2,7 +2,7 @@ package org.arkanoid.arkanoid.myProject.System.Controller;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.GameControl.*;
-import org.arkanoid.arkanoid.myProject.System.Screen.NextLevelScreen;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
 import org.arkanoid.arkanoid.myProject.View.Render;
 import org.arkanoid.arkanoid.myProject.View.StatusBar;

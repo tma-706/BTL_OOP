@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Level;
+package org.arkanoid.arkanoid.myProject.System.Controller.Level;
 
 public class LevelConfig {
     public final int id;

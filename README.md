@@ -75,43 +75,40 @@ myProject/
 │  │  │              │  ├─ `InputHandler.java`                # Quản lý phím/chuột và mapping input
 │  │  │              │  ├─ `StatesManager.java`               # Quản lý trạng thái game (menu, playing, paused...)
 │  │  │              │  │
-│  │  │              │  ├─ Controller/
+│  │  │              │  ├─ Controller/                         # Chứa các controllers quản lý các phần khác nhau của game
 │  │  │              │  │  ├─ `GameManager.java`               # Controller tổng (state machine)
 │  │  │              │  │  ├─ `CurrentState.java`
-│  │  │              │  │  └─ `GameState.java`
+│  │  │              │  │  ├─ `GameState.java`
+│  │  │              │  │  ├─ Menu/                           # Quản lý menu và UI menu
+│  │  │              │  │  │  ├─ `MenuManager.java`
+│  │  │              │  │  │  └─ `MenuGraphicController.java`
+│  │  │              │  │  ├─ Level/                          # Cấu hình level và tiến trình
+│  │  │              │  │  │  ├─ `LevelConfig.java`
+│  │  │              │  │  │  └─ `LevelProgress.java`
+│  │  │              │  │  └─ Screen/                         # Các màn hình (mỗi màn hình 1 Scene)
+│  │  │              │  │     ├─ `GameOverScreen.java`
+│  │  │              │  │     ├─ `HelpScreen.java`
+│  │  │              │  │     ├─ `HighScoreScreen.java`
+│  │  │              │  │     ├─ `LevelSelectScreen.java`
+│  │  │              │  │     ├─ `NameEntryScreen.java`
+│  │  │              │  │     ├─ `NextLevelScreen.java`
+│  │  │              │  │     ├─ `PausedScreen.java`
+│  │  │              │  │     └─ `SettingScreen.java`
 │  │  │              │  │
-│  │  │              │  └─ GameControl/
-│  │  │              │     ├─ `CollisionControl.java`         # Xử lý va chạm
-│  │  │              │     ├─ `GameplayControl.java`          # Logic gameplay chung
-│  │  │              │     ├─ `InitControl.java`              # Khởi tạo level / objects
-│  │  │              │     ├─ `InputControl.java`             # Kết nối input -> hành vi game
-│  │  │              │     ├─ `LevelControl.java`             # Quản lý chuyển level, tiến trình
-│  │  │              │     └─ `PowerUpControl.java`           # Logic power-up
-│  │  │              │
-│  │  │              ├─ LoadAssets/                           # Tải tài nguyên (ảnh, âm thanh)
-│  │  │              │  ├─ `ImageLoader.java`                 # Load hình ảnh từ resources
-│  │  │              │  └─ `MusicService.java`                # Phát BGM, quản lý âm thanh
-│  │  │              │
-│  │  │              ├─ Menu/                                 # Quản lý menu và UI menu
-│  │  │              │  ├─ `MenuManager.java`
-│  │  │              │  └─ `MenuGraphicController.java`
-│  │  │              │
-│  │  │              ├─ Screen/                               # Các màn hình (mỗi màn hình 1 Scene)
-│  │  │              │  ├─ `GameOverScreen.java`
-│  │  │              │  ├─ `HelpScreen.java`
-│  │  │              │  ├─ `HighScoreScreen.java`
-│  │  │              │  ├─ `LevelSelectScreen.java`
-│  │  │              │  ├─ `NameEntryScreen.java`
-│  │  │              │  ├─ `NextLevelScreen.java`
-│  │  │              │  ├─ `PausedScreen.java`
-│  │  │              │  └─ `SettingScreen.java`
-│  │  │              │
-│  │  │              ├─ Level/                                # Cấu hình level và tiến trình
-│  │  │              │  ├─ `LevelConfig.java`
-│  │  │              │  └─ `LevelProgress.java`
-│  │  │              │
-│  │  │              ├─ UserDatabase/                         # Lưu trữ dữ liệu người chơi
-│  │  │              │  └─ `HighScoreService.java`
+│  │  │              │  ├─ GameControl/
+│  │  │              │  │  ├─ `CollisionControl.java`         # Xử lý va chạm
+│  │  │              │  │  ├─ `GameplayControl.java`          # Logic gameplay chung
+│  │  │              │  │  ├─ `InitControl.java`              # Khởi tạo level / objects
+│  │  │              │  │  ├─ `InputControl.java`             # Kết nối input -> hành vi game
+│  │  │              │  │  ├─ `LevelControl.java`             # Quản lý chuyển level, tiến trình
+│  │  │              │  │  └─ `PowerUpControl.java`           # Logic power-up
+│  │  │              │  │
+│  │  │              │  ├─ LoadAssets/                         # Tải tài nguyên (ảnh, âm thanh)
+│  │  │              │  │  ├─ `ImageLoader.java`               # Load hình ảnh từ resources
+│  │  │              │  │  └─ `MusicService.java`              # Phát BGM, quản lý âm thanh
+│  │  │              │  │
+│  │  │              │  └─ UserDatabase/                       # Lưu trữ dữ liệu người chơi
+│  │  │              │     └─ `HighScoreService.java`
 │  │  │              │
 │  │  │              └─ View/                                 # Lớp liên quan render/animation/UI nhỏ
 │  │  │                 ├─ `Render.java`

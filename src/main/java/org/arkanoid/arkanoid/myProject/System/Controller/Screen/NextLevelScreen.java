@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Screen;
+package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
 
 import javafx.animation.*;
 import javafx.application.Platform;

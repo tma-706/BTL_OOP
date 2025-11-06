@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Screen;
+package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
 
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;

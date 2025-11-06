@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<StackPane prefHeight="700" prefWidth="700" style="-fx-background-color: #1a1a1a;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.arkanoid.arkanoid.myProject.System.Menu.MenuGraphicController">
+<StackPane prefHeight="700" prefWidth="700" style="-fx-background-color: #1a1a1a;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuGraphicController">
 
     <VBox alignment="CENTER" spacing="30" stylesheets="@style.css">
         <padding>

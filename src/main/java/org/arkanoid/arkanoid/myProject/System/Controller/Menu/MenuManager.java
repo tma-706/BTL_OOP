@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Menu;
+package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
