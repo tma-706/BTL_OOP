@@ -141,8 +141,4 @@ public class Ball extends MovableObject {
     public void render() {
 
     }
-
-    public void notify () {
-
-    }
 }
