@@ -6,130 +6,147 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
-import java.net.URL;
 
+/**
+ * Màn hình Setting cơ bản.
+ * - Có toggle để bật/tắt nhạc.
+ * - Có nút Back (gán callback qua setOnBack).
+ *
+ * Cách dùng:
+ *   SettingScreen settings = new SettingScreen(width, height);
+ *   settings.setOnBack(() -> { /* chuyển về menu hoặc màn trước đó */ /* });
+ *   settings.setOnMusicToggle(on -> { /* áp logic bật/tắt nhạc của bạn */ /* });
+ *   settings.setMusicState(true); // hoặc false, tuỳ trạng thái ban đầu
+ *   Scene settingsScene = settings.getScene();
+ */
 public class SettingScreen {
+
     private final int width;
     private final int height;
     private final Scene scene;
+
     private Runnable onBack;
     private java.util.function.Consumer<Boolean> onMusicToggle;
-    private java.util.function.Consumer<Boolean> onSfxToggle;
+
     private final ToggleButton musicToggle;
-    private final ToggleButton sfxToggle;
 
     public SettingScreen(int width, int height) {
         this.width = width;
         this.height = height;
 
-        // === ẢNH NỀN ===
-        Image bgImage = ImageLoader.getInstance().loadFromFileName("setting_scr.png");
-        ImageView bgView = new ImageView(bgImage);
-        bgView.setFitWidth(width);
-        bgView.setFitHeight(height);
-        bgView.setPreserveRatio(false);
-
-        StackPane rootPane = new StackPane();
-        rootPane.getChildren().add(bgView);
-
         BorderPane root = new BorderPane();
-        rootPane.getChildren().add(root);
+        root.setPrefSize(width, height);
+        root.setStyle("-fx-background-color: linear-gradient(to bottom, #0f0f12, #1a1a22);");
 
-        // === MUSIC ROW ===
+        // Header
+        Label title = new Label("Settings");
+        title.setTextFill(Color.WHITE);
+        title.setFont(Font.font("Arial", 36));
+
+        HBox header = new HBox(title);
+        header.setAlignment(Pos.CENTER);
+        header.setPadding(new Insets(30, 20, 20, 20));
+
+        // Body
         Label musicLabel = new Label("Music");
-        musicLabel.getStyleClass().add("glow-text");
+        musicLabel.setTextFill(Color.LIGHTGRAY);
+        musicLabel.setFont(Font.font("Arial", 20));
 
-        musicToggle = new ToggleButton("OFF");
-        musicToggle.getStyleClass().add("toggle-button");
-        musicToggle.setPrefSize(160, 60);
+        musicToggle = new ToggleButton("Music: OFF");
+        musicToggle.setPrefWidth(180);
         musicToggle.setFocusTraversable(false);
         musicToggle.setOnAction(e -> {
             boolean on = musicToggle.isSelected();
-            musicToggle.setText(on ? "ON" : "OFF");
-            if (onMusicToggle != null) onMusicToggle.accept(on);
+            updateToggleText(on);
+            if (onMusicToggle != null) {
+                onMusicToggle.accept(on);
+            }
         });
 
-        HBox musicRow = new HBox(20, musicLabel, musicToggle);
-        musicRow.setAlignment(Pos.CENTER);
+        HBox musicRow = new HBox(16, musicLabel, musicToggle);
+        musicRow.setAlignment(Pos.CENTER_LEFT);
 
-        // === SOUND ROW ===
-        Label sfxLabel = new Label("Sound");
-        sfxLabel.getStyleClass().add("glow-text");
+        VBox body = new VBox(18, musicRow);
+        body.setPadding(new Insets(10, 30, 10, 30));
+        body.setMaxWidth(480);
+        body.setAlignment(Pos.TOP_LEFT);
+        body.setStyle("-fx-background-color: rgba(255,255,255,0.03); -fx-background-radius: 8; -fx-padding: 18;");
 
-        sfxToggle = new ToggleButton("ON");
-        sfxToggle.getStyleClass().add("toggle-button");
-        sfxToggle.setPrefSize(160, 60);
-        sfxToggle.setFocusTraversable(false);
-        sfxToggle.setOnAction(e -> {
-            boolean on = sfxToggle.isSelected();
-            sfxToggle.setText(on ? "ON" : "OFF");
-            if (onSfxToggle != null) onSfxToggle.accept(on);
+        VBox centerBox = new VBox(20, header, body);
+        centerBox.setAlignment(Pos.TOP_CENTER);
+        centerBox.setPadding(new Insets(10, 10, 10, 10));
+
+        // Footer (Back button)
+        Button backBtn = new Button("Back");
+        backBtn.setPrefWidth(120);
+        backBtn.setOnAction(e -> {
+            if (onBack != null) onBack.run();
         });
-
-        HBox sfxRow = new HBox(20, sfxLabel, sfxToggle);
-        sfxRow.setAlignment(Pos.CENTER);
-
-        VBox body = new VBox(30, musicRow, sfxRow);
-        body.setPadding(new Insets(30));
-        body.setMaxWidth(500);
-        body.setAlignment(Pos.CENTER);
-        VBox.setMargin(body, new Insets(150, 0, 0, 0));  // ← ĐẨY XUỐNG 150px
-
-        body.setStyle("-fx-background-color: rgba(30, 30, 40, 0.7); -fx-background-radius: 15;");
-
-        VBox centerBox = new VBox(40, body);
-        centerBox.setAlignment(Pos.CENTER);
-        root.setCenter(centerBox);
-
-        // === FOOTER - BACK BUTTON ===
-        Button backBtn = new Button("BACK");
-        backBtn.getStyleClass().add("purple-button");
-        backBtn.setOnAction(e -> { if (onBack != null) onBack.run(); });
 
         HBox footer = new HBox(backBtn);
         footer.setAlignment(Pos.CENTER);
-        footer.setPadding(new Insets(0, 0, 60, 0));
+        footer.setPadding(new Insets(20, 20, 30, 20));
 
+        root.setTop(spacer(10));
+        root.setCenter(centerBox);
         root.setBottom(footer);
-        StackPane.setAlignment(footer, Pos.BOTTOM_CENTER);
 
-        // === TẠO SCENE ===
-        this.scene = new Scene(rootPane, width, height);
+        this.scene = new Scene(root, width, height);
         this.scene.setFill(Color.BLACK);
 
-        // === LOAD CSS ===
-        URL css = getClass().getResource("/org/arkanoid/arkanoid/style2.css");
-        if (css != null) {
-            scene.getStylesheets().add(css.toExternalForm());
-        }
-
-        // === KHỞI TẠO TRẠNG THÁI ===
+        // Trạng thái mặc định: OFF
         setMusicState(false);
-        setSfxState(true);
     }
 
-    // === API ===
-    public Scene getScene() { return scene; }
-    public void setOnBack(Runnable onBack) { this.onBack = onBack; }
-    public void setOnMusicToggle(java.util.function.Consumer<Boolean> c) { this.onMusicToggle = c; }
-    public void setOnSfxToggle(java.util.function.Consumer<Boolean> c) { this.onSfxToggle = c; }
+    private Region spacer(double height) {
+        Region r = new Region();
+        r.setPrefHeight(height);
+        return r;
+    }
 
+    private void updateToggleText(boolean on) {
+        musicToggle.setText(on ? "Music: ON" : "Music: OFF");
+        musicToggle.setStyle(on
+                ? "-fx-background-color: #2e7d32; -fx-text-fill: white;"
+                : "-fx-background-color: #455a64; -fx-text-fill: white;");
+    }
+
+    // API công khai
+
+    public Scene getScene() {
+        return scene;
+    }
+
+    public void setOnBack(Runnable onBack) {
+        this.onBack = onBack;
+    }
+
+    /**
+     * Gán callback khi toggle nhạc đổi trạng thái.
+     * @param onMusicToggle consumer nhận trạng thái mới (true = ON, false = OFF)
+     */
+    public void setOnMusicToggle(java.util.function.Consumer<Boolean> onMusicToggle) {
+        this.onMusicToggle = onMusicToggle;
+    }
+
+    /**
+     * Cập nhật trạng thái toggle từ bên ngoài (ví dụ lấy từ một MusicService).
+     */
     public void setMusicState(boolean on) {
         musicToggle.setSelected(on);
-        musicToggle.setText(on ? "ON" : "OFF");
+        updateToggleText(on);
     }
 
-    public void setSfxState(boolean on) {
-        sfxToggle.setSelected(on);
-        sfxToggle.setText(on ? "ON" : "OFF");
+    /**
+     * Lấy trạng thái hiện tại của toggle.
+     */
+    public boolean isMusicOn() {
+        return musicToggle.isSelected();
     }
-
-    public boolean isMusicOn() { return musicToggle.isSelected(); }
-    public boolean isSfxOn() { return sfxToggle.isSelected(); }
 }

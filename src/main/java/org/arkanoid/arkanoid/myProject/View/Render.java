@@ -205,4 +205,5 @@ public class Render {
 
         Platform.runLater(() -> gamePane.getChildren().add(effect));
     }
+
 }
