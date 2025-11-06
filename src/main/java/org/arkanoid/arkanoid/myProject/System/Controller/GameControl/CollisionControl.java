@@ -18,55 +18,71 @@ public class CollisionControl {
     }
 
     public void checkCollisions() {
-        // Tường trái/phải
-        if (gm.ball.getX() <= 0) {
-            gm.ball.setX(0);
-            gm.ball.bounceX();
-        } else if (gm.ball.getX() + gm.ball.getWidth() >= Render.GAME_WIDTH) {
-            gm.ball.setX(Render.GAME_WIDTH - gm.ball.getWidth());
-            gm.ball.bounceX();
+
+        // === Tường trái/phải ===
+        if (gm.getBall().getX() <= 0) {
+            gm.getBall().setX(0);
+            gm.getBall().bounceX();
         }
-        // Trần
-        if (gm.ball.getY() <= 0) {
-            gm.ball.setY(0);
-            gm.ball.bounceY();
+        else if (gm.getBall().getX() + gm.getBall().getWidth() >= Render.GAME_WIDTH) {
+            gm.getBall().setX(Render.GAME_WIDTH - gm.getBall().getWidth());
+            gm.getBall().bounceX();
         }
 
-        // Paddle
-        if (gm.ball.checkCollision(gm.paddle)) {
-            gm.ball.bounceOff(gm.paddle);
+        // === Trần ===
+        if (gm.getBall().getY() <= 0) {
+            gm.getBall().setY(0);
+            gm.getBall().bounceY();
         }
 
-        // Bricks - bóng va chạm
-        for (int i = 0; i < gm.bricks.size(); i++) {
-            Brick brick = gm.bricks.get(i);
-            if (gm.ball.checkCollision(brick)) {
+        // === Paddle ===
+        if (gm.getBall().checkCollision(gm.getPaddle())) {
+            gm.getBall().bounceOff(gm.getPaddle());
+        }
+
+        // === Bricks - bóng va chạm ===
+        for (int i = 0; i < gm.getBricks().size(); i++) {
+            Brick brick = gm.getBricks().get(i);
+
+            if (gm.getBall().checkCollision(brick)) {
                 brick.takeHit();
-                gm.ball.bounceOff(brick);
+                gm.getBall().bounceOff(brick);
 
                 if (!(brick instanceof UnbreakableBrick)) {
+
                     if (brick.isDestroyed()) {
-                        gm.bricks.remove(i);
-                        if (gm.renderer != null) gm.renderer.remove(brick);
-                        // sound nổ
+                        gm.getBricks().remove(i);
+
+                        if (gm.getRenderer() != null) {
+                            gm.getRenderer().remove(brick);
+                        }
+
+                        // Âm thanh nổ
                         new GameplayControl(gm).playExplodeSfx();
-                        // hiệu ứng nổ
+
+                        // Hiệu ứng nổ
                         new GameplayControl(gm).applyExploisonEffect(brick);
-                        gm.score += 100;
-                        // spawn random xác suất 0.1 (gốc có 0.5; giữ 0.5 vì file gốc)
+
+                        gm.setScore(gm.getScore() + 100);
+
+                        // Spawn random xác suất 0.5
                         if (Math.random() < 0.5) {
                             PowerUp pu = null;
                             double r = Math.random();
+
                             if (r < 0.33) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("FastBallPowerUp");
-                            } else if (r < 0.66) {
+                            }
+                            else if (r < 0.66) {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("ExpandPaddlePowerUp");
-                            } else {
+                            }
+                            else {
                                 pu = (PowerUp) GameObjectFactory.createGameObject("LaserPowerUp");
                             }
+
                             pu.setX(brick.getX());
                             pu.setY(brick.getY());
-                            gm.powerUps.add(pu);
+                            gm.getPowerUps().add(pu);
                         }
                     }
                 }
@@ -74,60 +90,68 @@ public class CollisionControl {
             }
         }
 
-        // Bullet - Brick collision
-        for (Bullet bullet : new ArrayList<>(gm.bullets)) {
+        // === Bullet - Brick collision ===
+        for (Bullet bullet : new ArrayList<>(gm.getBullets())) {
             bullet.update();
 
             boolean hitBrick = false;
-            for (Brick brick : new ArrayList<>(gm.bricks)) {
+
+            for (Brick brick : new ArrayList<>(gm.getBricks())) {
                 if (bullet.checkCollision(brick)) {
                     brick.takeHit();
-                    gm.bullets.remove(bullet);
-                    if (gm.renderer != null) gm.renderer.remove(bullet);
-                    hitBrick = true;
-                    if (brick instanceof UnbreakableBrick) {
-                        if (gm.renderer != null)
-                            gm.renderer.applyEffectOn(brick, "unbreakable_effect.png", 64, 45, 6);
+                    gm.getBullets().remove(bullet);
+                    if (gm.getRenderer() != null) {
+                        gm.getRenderer().remove(bullet);
                     }
+                    hitBrick = true;
+
+                    if (brick instanceof UnbreakableBrick) {
+                        if (gm.getRenderer() != null) {
+                            gm.getRenderer().applyEffectOn(brick, "unbreakable_effect.png", 64, 45, 6);
+                        }
+                    }
+
                     if (!(brick instanceof UnbreakableBrick) && brick.isDestroyed()) {
                         new GameplayControl(gm).playExplodeSfx();
                         new GameplayControl(gm).applyExploisonEffect(brick);
-
-                        if (gm.renderer != null) gm.renderer.remove(brick);
-                        gm.bricks.remove(brick);
-                        gm.score += 100;
+                        if (gm.getRenderer() != null) {
+                            gm.getRenderer().remove(brick);
+                        }
+                        gm.getBricks().remove(brick);
+                        gm.setScore(gm.getScore() + 100);
                     }
                     break;
                 }
             }
 
             if (!hitBrick && bullet.isOutOfScreen()) {
-                gm.bullets.remove(bullet);
-                if (gm.renderer != null) gm.renderer.remove(bullet);
+                gm.getBullets().remove(bullet);
+                if (gm.getRenderer() != null) {
+                    gm.getRenderer().remove(bullet);
+                }
             }
         }
 
-        // Ball out of bottom
-        if (gm.ball.getY() > Render.GAME_HEIGHT) {
+        // === Ball out of bottom ===
+        if (gm.getBall().getY() > Render.GAME_HEIGHT) {
             MusicService.getInstance().playSfx("org/arkanoid/arkanoid/Sound/ball_out.mp3", 1);
-            gm.lives--;
+            gm.setLives(gm.getLives() - 1);
+
             // HỦY TẤT CẢ POWER-UP ĐANG ACTIVE
-            for (int i = 0; i < gm.activePowerUps.size(); i++) {
-                PowerUp pu = gm.activePowerUps.get(i);
-                pu.deactivate(); // gọi deactivate để reset hiệu ứng
-                if (gm.statusBar != null) {
-                    gm.statusBar.onPowerUpDeactivated(pu);
+            for (PowerUp pu : new ArrayList<>(gm.getActivePowerUps())) {
+                pu.deactivate();
+                if (gm.getStatusBar() != null) {
+                    gm.getStatusBar().onPowerUpDeactivated(pu);
                 }
             }
-            gm.activePowerUps.clear();
-            gm.powerUps.clear();
-            // XÓA HẾT ĐẠN LASER
-            gm.bullets.clear();
-            if (gm.renderer != null) {
-                gm.renderer.clearImages();
+
+            gm.getActivePowerUps().clear();
+            gm.getPowerUps().clear();
+            gm.getBullets().clear();
+            if (gm.getRenderer() != null) {
+                gm.getRenderer().clearImages();
             }
-            if (gm.lives > 0) {
-                // reset bóng + paddle
+            if (gm.getLives() > 0) {
                 new InitControl(gm).positionBallOnPaddle();
                 CurrentState.setGameState(GameState.READY);
             } else {
@@ -135,35 +159,37 @@ public class CollisionControl {
             }
         }
 
-        // Kiểm tra còn lại toàn UnbreakableBrick
+        // === Kiểm tra toàn UnbreakableBrick ===
         boolean hasBreakable = false;
-        for (Brick b : gm.bricks) {
+
+        for (Brick b : gm.getBricks()) {
             if (!(b instanceof UnbreakableBrick)) {
                 hasBreakable = true;
                 break;
             }
         }
+
         if (!hasBreakable) {
-            for (Brick b : gm.bricks) {
-                if (gm.renderer != null) {
-                    gm.renderer.remove(b);
+            for (Brick b : gm.getBricks()) {
+                if (gm.getRenderer() != null) {
+                    gm.getRenderer().remove(b);
                 }
             }
-            gm.bullets.clear();
+            gm.getBullets().clear();
+
             // HỦY TẤT CẢ POWER-UP ĐANG ACTIVE
-            for (int i = 0; i < gm.activePowerUps.size(); i++) {
-                PowerUp pu = gm.activePowerUps.get(i);
+            for (PowerUp pu : new ArrayList<>(gm.getActivePowerUps())) {
                 pu.deactivate();
-                if (gm.statusBar != null) {
-                    gm.statusBar.onPowerUpDeactivated(pu);
+                if (gm.getStatusBar() != null) {
+                    gm.getStatusBar().onPowerUpDeactivated(pu);
                 }
             }
-            gm.activePowerUps.clear();
-            gm.powerUps.clear();
-            if (gm.renderer != null) {
-                gm.renderer.clearImages();
+            gm.getActivePowerUps().clear();
+            gm.getPowerUps().clear();
+            if (gm.getRenderer() != null) {
+                gm.getRenderer().clearImages();
             }
-            // next map
+
             gm.nextMap();
         }
     }

@@ -21,43 +21,45 @@ public class InitControl {
     }
 
     private void initPaddle() {
-        gm.paddle = new Paddle(350, 650, 100, 20);
+        gm.setPaddle(new Paddle(350, 650, 100, 20));
     }
 
     private void initBall() {
-        gm.ball = new Ball(400, 600, 20, 20);
+        gm.setBall(new Ball(400, 600, 20, 20));
     }
 
     private void initRenderer() {
-        gm.renderer = new Render();
+        gm.setRenderer(new Render());
     }
 
     public void init() {
         initPaddle();
         initBall();
 
-        if (gm.renderer == null) {
+        if (gm.getRenderer() == null) {
             initRenderer();
-        } else {
-            gm.renderer.clearImages();
-            gm.renderer.removeStatusText();
         }
-        gm.renderer.initializeUI(gm);
+        else {
+            gm.getRenderer().clearImages();
+            gm.getRenderer().removeStatusText();
+        }
 
-        gm.score = 0;
-        gm.lives = 3;
-        gm.selectedLevelIdx = -1;
-        gm.currentMap = 0;
+        gm.getRenderer().initializeUI(gm);
 
-        gm.nextLevelScreen = new NextLevelScreen(gm.renderer.gamePane);
+        gm.setScore(0);
+        gm.setLives(3);
+        gm.setSelectedLevelIdx(-1);
+        gm.setCurrentMap(0);
 
-        initBricks(gm.maps[gm.currentMap]);
+        gm.setNextLevelScreen(new NextLevelScreen(gm.getRenderer().gamePane));
+
+        initBricks(gm.getMaps()[gm.getCurrentMap()]);
         positionBallOnPaddle();
         CurrentState.setGameState(GameState.READY);
     }
 
     public void initBricks(String mapFile) {
-        gm.bricks.clear();
+        gm.getBricks().clear();
 
         int brickWidth = 80;
         int brickHeight = 30;
@@ -71,6 +73,7 @@ public class InitControl {
 
             String line;
             int row = 0;
+
             while ((line = br.readLine()) != null) {
                 for (int col = 0; col < line.length(); col++) {
                     char c = line.charAt(col);
@@ -78,60 +81,81 @@ public class InitControl {
 
                     switch (c) {
                         case '1' -> {
-                            brick = new NormalBrick(startX + col * (brickWidth + gapX),
+                            brick = new NormalBrick(
+                                    startX + col * (brickWidth + gapX),
                                     startY + row * (brickHeight + gapY),
-                                    brickWidth, brickHeight);
+                                    brickWidth, brickHeight
+                            );
                             brick.setHitPoints(1);
                         }
                         case '2' -> {
-                            brick = new StrongBrick(startX + col * (brickWidth + gapX),
+                            brick = new StrongBrick(
+                                    startX + col * (brickWidth + gapX),
                                     startY + row * (brickHeight + gapY),
-                                    brickWidth, brickHeight);
+                                    brickWidth, brickHeight
+                            );
                             brick.setHitPoints(2);
                         }
-                        case 'x' -> brick = new UnbreakableBrick(startX + col * (brickWidth + gapX),
-                                startY + row * (brickHeight + gapY), brickWidth, brickHeight);
-                        case '4' -> brick = new SuperStrongBrick(startX + col * (brickWidth + gapX),
-                                startY + row * (brickHeight + gapY), brickWidth, brickHeight);
+                        case 'x' -> brick = new UnbreakableBrick(
+                                startX + col * (brickWidth + gapX),
+                                startY + row * (brickHeight + gapY),
+                                brickWidth, brickHeight
+                        );
+                        case '4' -> brick = new SuperStrongBrick(
+                                startX + col * (brickWidth + gapX),
+                                startY + row * (brickHeight + gapY),
+                                brickWidth, brickHeight
+                        );
                     }
 
-                    if (brick != null) gm.bricks.add(brick);
+                    if (brick != null) {
+                        gm.getBricks().add(brick);
+                    }
                 }
                 row++;
             }
-        } catch (IOException e) {
+
+        }
+        catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     public void positionBallOnPaddle() {
-        int ballX = gm.paddle.getX() + (gm.paddle.getWidth() - gm.ball.getWidth()) / 2;
-        int ballY = gm.paddle.getY() - gm.ball.getHeight() - gm.BALL_PADDLE_GAP;
-        gm.ball.setX(ballX);
-        gm.ball.setY(ballY);
-        gm.ball.setVelocityX(0);
-        gm.ball.setVelocityY(0);
-        gm.readyRollDir = 1;
+        int ballX = gm.getPaddle().getX() +
+                (gm.getPaddle().getWidth() - gm.getBall().getWidth()) / 2;
+
+        int ballY = gm.getPaddle().getY() -
+                gm.getBall().getHeight() - GameManager.BALL_PADDLE_GAP;
+
+        gm.getBall().setX(ballX);
+        gm.getBall().setY(ballY);
+        gm.getBall().setVelocityX(0);
+        gm.getBall().setVelocityY(0);
+        gm.setReadyRollDir(1);
     }
 
-    // ✅ Thêm lại hàm animateBallOnPaddle() gốc
     public void animateBallOnPaddle() {
-        // Giữ Y ngay trên paddle
-        gm.ball.setY(gm.paddle.getY() - gm.ball.getHeight() - gm.BALL_PADDLE_GAP);
+        gm.getBall().setY(
+                gm.getPaddle().getY() -
+                        gm.getBall().getHeight() -
+                        GameManager.BALL_PADDLE_GAP
+        );
 
-        // Tính biên trái/phải mà tâm trái của bóng được phép nằm
-        int leftBound = gm.paddle.getX();
-        int rightBound = gm.paddle.getX() + gm.paddle.getWidth() - gm.ball.getWidth();
+        int leftBound = gm.getPaddle().getX();
+        int rightBound = gm.getPaddle().getX() + gm.getPaddle().getWidth() - gm.getBall().getWidth();
 
-        // Nếu paddle bị kéo mà bóng đang vượt biên, kẹp lại
-        int nextX = gm.ball.getX() + gm.readyRollDir * gm.readyRollSpeed;
+        int nextX = gm.getBall().getX() + gm.getReadyRollDir() * gm.getReadyRollSpeed();
+
         if (nextX <= leftBound) {
             nextX = leftBound;
-            gm.readyRollDir = 1; // đảo hướng sang phải
-        } else if (nextX >= rightBound) {
-            nextX = rightBound;
-            gm.readyRollDir = -1; // đảo hướng sang trái
+            gm.setReadyRollDir(1); // đảo hướng sang phải
         }
-        gm.ball.setX(nextX);
+        else if (nextX >= rightBound) {
+            nextX = rightBound;
+            gm.setReadyRollDir(-1); // đảo hướng sang trái
+        }
+
+        gm.getBall().setX(nextX);
     }
 }
