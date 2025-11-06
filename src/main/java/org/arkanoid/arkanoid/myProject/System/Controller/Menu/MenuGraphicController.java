@@ -1,10 +1,7 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.Button;
+import javafx.scene.control.*;
 import javafx.collections.FXCollections;
 import javafx.util.Callback;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
@@ -12,6 +9,7 @@ import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public class MenuGraphicController {
     @FXML
@@ -23,7 +21,15 @@ public class MenuGraphicController {
     // Map tên item -> hành vi
     private final Map<String, Runnable> actions = new LinkedHashMap<>();
 
-    public MenuGraphicController() {}
+    // Callback được inject từ MenuManager/GameWorldManager
+    private Runnable onOpenSettings;
+    private Runnable onStartNewGame;
+    private Runnable onContinueGame;
+    private Runnable onOpenHighscore;
+    private Runnable onOpenHelp;
+
+    public MenuGraphicController() {
+    }
 
     @FXML
     private void initialize() {
@@ -81,13 +87,32 @@ public class MenuGraphicController {
 
     // ========== Hành vi các mục ==========
     private void handleStartGame() {
-        statusLabelSet("Starting...");
-        CurrentState.setGameState(GameState.READY);
+        // Hỏi xác nhận trước khi reset toàn bộ
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Start New Game");
+        confirm.setHeaderText("Start New Game");
+        confirm.setContentText("Would you like to start a new game? All unsaved progress will be lost.");
+        Optional<ButtonType> rs = confirm.showAndWait();
+        if (rs.isPresent() && rs.get() == ButtonType.OK) {
+            if (onStartNewGame != null) {
+                onStartNewGame.run();
+            } else {
+                statusLabelSet("Starting...");
+                CurrentState.setGameState(GameState.READY);
+            }
+        } else {
+            // No/Cancel -> về lại menu như cũ (không làm gì)
+            statusLabelSet("Cancelled.");
+        }
     }
 
     private void handleContinue() {
-        statusLabelSet("Continue (todo)!");
-        // sau này: CurrentState.setGameState(GameState.RUNNING);
+        if (onContinueGame != null) {
+            onContinueGame.run();
+        } else {
+            statusLabelSet("Continue (todo)!");
+            // sau này: CurrentState.setGameState(GameState.RUNNING);
+        }
     }
 
     private void handleSelectLevel() {
@@ -95,17 +120,28 @@ public class MenuGraphicController {
         CurrentState.setGameState(GameState.LEVEL_SELECT);
     }
 
-
     private void handleSettings() {
-        statusLabelSet("Settings (todo)!");
+        if (onOpenSettings != null) {
+            onOpenSettings.run();
+        } else {
+            statusLabelSet("Settings (todo)!");
+        }
     }
 
     private void handleHelp() {
-        statusLabelSet("Help (todo)!");
+        if (onOpenHelp != null) { // NEW
+            onOpenHelp.run();
+        } else {
+            statusLabelSet("Help (todo)!");
+        }
     }
 
     private void handleHighscore() {
-        statusLabelSet("Highscore (todo)!");
+        if (onOpenHighscore != null) {
+            onOpenHighscore.run();
+        } else {
+            statusLabelSet("Highscore (todo)!");
+        }
     }
 
     private void handleExit() {
@@ -117,15 +153,38 @@ public class MenuGraphicController {
         if (statusLabel != null) statusLabel.setText(text);
     }
 
+    // Cho phép MenuManager inject callback mở Setting
+    public void setOnOpenSettings(Runnable onOpenSettings) {
+        this.onOpenSettings = onOpenSettings;
+    }
+
+    public void setOnStartNewGame(Runnable onStartNewGame) {
+        this.onStartNewGame = onStartNewGame;
+    }
+
+    public void setOnContinueGame(Runnable onContinueGame) {
+        this.onContinueGame = onContinueGame;
+    }
+
+    public void setOnOpenHighscore(Runnable onOpenHighscore) {
+        this.onOpenHighscore = onOpenHighscore;
+    }
+
+    public void setOnOpenHelp(Runnable onOpenHelp) { // NEW
+        this.onOpenHelp = onOpenHelp;
+    }
+
     // Giữ lại mấy handler cũ nếu FXML còn tham chiếu, nhưng không dùng nữa
     @FXML
     private void handleButtonClick() {
         handleStartGame();
     }
+
     @FXML
     private void handleInstructions() {
         handleContinue();
     }
+
     @FXML
     private void handleExitLegacy() { // nếu FXML cũ còn gọi #handleExit
         handleExit();

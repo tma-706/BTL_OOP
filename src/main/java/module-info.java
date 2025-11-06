@@ -6,7 +6,8 @@ module org.arkanoid.arkanoid {
     requires java.prefs;
     requires java.net.http;
     requires javafx.media;
-//    requires org.arkanoid.arkanoid;
+    requires java.sql;
+    requires com.google.gson;
 
     opens org.arkanoid.arkanoid.myProject.GameRunner to javafx.fxml;
     exports org.arkanoid.arkanoid.myProject.GameRunner;
@@ -19,4 +20,6 @@ module org.arkanoid.arkanoid {
     opens org.arkanoid.arkanoid.myProject.System.Controller to javafx.fxml;
     exports org.arkanoid.arkanoid.myProject.System.Controller.Menu;
     opens org.arkanoid.arkanoid.myProject.System.Controller.Menu to javafx.fxml;// Export package Models nếu cần
+    opens org.arkanoid.arkanoid.myProject.System.UserDatabase to com.google.gson;
+    opens org.arkanoid.arkanoid.myProject.System.Controller.Screen to com.google.gson;
 }
