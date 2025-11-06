@@ -27,7 +27,7 @@ public class MenuManager {
     public Scene initMenuScene() {
         if (scene == null) {
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/arkanoid/arkanoid/Menu.fxml"));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/arkanoid/arkanoid/FXML/Menu.fxml"));
                 Parent root = loader.load();
                 controller = loader.getController();
                 if (controller != null) {
