@@ -75,50 +75,38 @@ public class LevelControl {
         gm.bullets.clear();
         gm.powerUps.clear();
         gm.activePowerUps.clear();
-        if (gm.isTransitioning) {
-            return;
-        }
+        if (gm.isTransitioning) return;
+
         gm.isTransitioning = true;
 
-        // xác định chỉ số map hiện tại
         int currentIdx = (gm.selectedLevelIdx >= 0) ? gm.selectedLevelIdx : gm.currentMap;
-
-        // chấm sao cho map vừa hoàn thành
         new LevelProgress().onLevelCleared(currentIdx, 3);
 
-        // tăng chỉ số map
         int nextIdx = currentIdx + 1;
-
-        // nếu vượt quá số map → hiện COMPLETE
         if (nextIdx >= gm.maps.length) {
             showCompleteScreen();
             return;
         }
 
-        // nếu là chế độ chọn level, cũng cho qua màn kế
         gm.currentMap = nextIdx;
         gm.selectedLevelIdx = nextIdx;
 
-        // clear toàn bộ trước khi load map mới
-
+        // DỌN MÀN HÌNH
         if (gm.renderer != null) {
             gm.renderer.clearImages();
             gm.renderer.removeStatusText();
         }
 
-        // load map kế tiếp
+        // TẢI MAP MỚI
         new InitControl(gm).initBricks(gm.maps[nextIdx]);
         new InitControl(gm).positionBallOnPaddle();
 
-        // vẽ lại tất cả
-        if (gm.renderer != null) {
-            new GameplayControl(gm).drawAll();
-        }
+        // VẼ LẠI
+        new GameplayControl(gm).drawAll();
 
         CurrentState.setGameState(GameState.READY);
-        showNextLevelScreen();
+        showNextLevelScreen(); // → hiện "LEVEL 2", load đúng map[1]
     }
-
     // ==============================================================
     // HIỆN MÀN COMPLETE (KHI HẾT MAP)
     // ==============================================================
@@ -145,16 +133,31 @@ public class LevelControl {
     // ==============================================================
     public void showNextLevelScreen() {
         new GameplayControl(gm).playLevelCompletedSfx();
+        gm.isTransitioning = true;
+
+        gm.ball.setVelocityX(0);
+        gm.ball.setVelocityY(0);
+        gm.ball.setX(-9999);
+        gm.ball.setY(-9999);
 
         if (gm.nextLevelScreen == null && gm.renderer != null) {
             gm.nextLevelScreen = new NextLevelScreen(gm.renderer.gamePane);
         }
 
-        int levelNum = (gm.selectedLevelIdx >= 0 ? gm.selectedLevelIdx : gm.currentMap) + 1;
+        int nextLevelNum = getCurrentLevelNumber();
+        gm.nextLevelScreen.show("LEVEL " + nextLevelNum, () -> {
+            int mapIndex = nextLevelNum - 1;  // 2-1 = 1 → đúng map level 2
 
-        gm.nextLevelScreen.show("LEVEL " + levelNum, () -> {
-            new InitControl(gm).initBricks(gm.maps[levelNum - 1]);
+            gm.bricks.clear();
+            if (gm.renderer != null) gm.renderer.clearImages();
+
+            new InitControl(gm).initBricks(gm.maps[mapIndex]);
             new InitControl(gm).positionBallOnPaddle();
+            new GameplayControl(gm).drawAll();
+
+            gm.currentMap = mapIndex;
+            gm.selectedLevelIdx = mapIndex;
+
             CurrentState.setGameState(GameState.READY);
             gm.isTransitioning = false;
         });
