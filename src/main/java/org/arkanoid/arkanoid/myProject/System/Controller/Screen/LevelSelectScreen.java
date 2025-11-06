@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Level;
+package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
 
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -7,6 +7,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelConfig;
+import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
 
 import java.util.ArrayList;
 import java.util.List;
