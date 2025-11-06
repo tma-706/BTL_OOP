@@ -10,20 +10,35 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
 import java.net.URL;
+import java.util.function.Consumer;
 
+/**
+ * Màn hình cài đặt trong game Arkanoid.
+ * <p>
+ * Cho phép người chơi bật/tắt nhạc nền (Music) và hiệu ứng âm thanh (Sound),
+ * đồng thời quay lại màn hình trước đó thông qua nút "BACK".
+ */
 public class SettingScreen {
+
     private final int width;
     private final int height;
     private final Scene scene;
+
     private Runnable onBack;
-    private java.util.function.Consumer<Boolean> onMusicToggle;
-    private java.util.function.Consumer<Boolean> onSfxToggle;
+    private Consumer<Boolean> onMusicToggle;
+    private Consumer<Boolean> onSfxToggle;
+
     private final ToggleButton musicToggle;
     private final ToggleButton sfxToggle;
 
+    /**
+     * Khởi tạo màn hình cài đặt với kích thước cho trước.
+     *
+     * @param width  chiều rộng của màn hình
+     * @param height chiều cao của màn hình
+     */
     public SettingScreen(int width, int height) {
         this.width = width;
         this.height = height;
@@ -75,19 +90,19 @@ public class SettingScreen {
         HBox sfxRow = new HBox(20, sfxLabel, sfxToggle);
         sfxRow.setAlignment(Pos.CENTER);
 
+        // === BODY ===
         VBox body = new VBox(30, musicRow, sfxRow);
         body.setPadding(new Insets(30));
         body.setMaxWidth(500);
         body.setAlignment(Pos.CENTER);
-        VBox.setMargin(body, new Insets(150, 0, 0, 0));  // ← ĐẨY XUỐNG 150px
-
+        VBox.setMargin(body, new Insets(150, 0, 0, 0));
         body.setStyle("-fx-background-color: rgba(30, 30, 40, 0.7); -fx-background-radius: 15;");
 
         VBox centerBox = new VBox(40, body);
         centerBox.setAlignment(Pos.CENTER);
         root.setCenter(centerBox);
 
-        // === FOOTER - BACK BUTTON ===
+        // === FOOTER ===
         Button backBtn = new Button("BACK");
         backBtn.getStyleClass().add("purple-button");
         backBtn.setOnAction(e -> { if (onBack != null) onBack.run(); });
@@ -95,41 +110,49 @@ public class SettingScreen {
         HBox footer = new HBox(backBtn);
         footer.setAlignment(Pos.CENTER);
         footer.setPadding(new Insets(0, 0, 60, 0));
-
         root.setBottom(footer);
         StackPane.setAlignment(footer, Pos.BOTTOM_CENTER);
 
-        // === TẠO SCENE ===
+        // === SCENE ===
         this.scene = new Scene(rootPane, width, height);
         this.scene.setFill(Color.BLACK);
 
-        // === LOAD CSS ===
+        // === CSS ===
         URL css = getClass().getResource("/org/arkanoid/arkanoid/style2.css");
-        if (css != null) {
-            scene.getStylesheets().add(css.toExternalForm());
-        }
+        if (css != null) scene.getStylesheets().add(css.toExternalForm());
 
-        // === KHỞI TẠO TRẠNG THÁI ===
+        // === TRẠNG THÁI MẶC ĐỊNH ===
         setMusicState(false);
         setSfxState(true);
     }
 
-    // === API ===
+    /** @return Scene đại diện cho màn hình cài đặt. */
     public Scene getScene() { return scene; }
-    public void setOnBack(Runnable onBack) { this.onBack = onBack; }
-    public void setOnMusicToggle(java.util.function.Consumer<Boolean> c) { this.onMusicToggle = c; }
-    public void setOnSfxToggle(java.util.function.Consumer<Boolean> c) { this.onSfxToggle = c; }
 
+    /** Thiết lập hành động khi nhấn nút BACK. */
+    public void setOnBack(Runnable onBack) { this.onBack = onBack; }
+
+    /** Đăng ký callback khi bật/tắt nhạc. */
+    public void setOnMusicToggle(Consumer<Boolean> c) { this.onMusicToggle = c; }
+
+    /** Đăng ký callback khi bật/tắt âm thanh. */
+    public void setOnSfxToggle(Consumer<Boolean> c) { this.onSfxToggle = c; }
+
+    /** Cập nhật trạng thái nút nhạc. */
     public void setMusicState(boolean on) {
         musicToggle.setSelected(on);
         musicToggle.setText(on ? "ON" : "OFF");
     }
 
+    /** Cập nhật trạng thái nút âm thanh. */
     public void setSfxState(boolean on) {
         sfxToggle.setSelected(on);
         sfxToggle.setText(on ? "ON" : "OFF");
     }
 
+    /** @return true nếu nhạc đang bật. */
     public boolean isMusicOn() { return musicToggle.isSelected(); }
+
+    /** @return true nếu âm thanh đang bật. */
     public boolean isSfxOn() { return sfxToggle.isSelected(); }
 }
