@@ -29,7 +29,9 @@ public class GameplayControl {
     }
 
     public void update() {
-        if (CurrentState.getGameState() != GameState.RUNNING) return;
+        if (CurrentState.getGameState() != GameState.RUNNING|| gm.isTransitioning) {
+            return;
+        }
 
         // update ball
         gm.ball.update();
