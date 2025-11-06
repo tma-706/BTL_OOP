@@ -29,7 +29,7 @@ public class GameWorldManager {
     private static final int PAUSE_BTN_MARGIN = 10;
     // Latch chống toggle liên tục khi giữ phím/chuột
     private boolean pauseToggleLatch = false;
-    private PausedScreen pauseScreen;
+    private PausedScreenManager pauseScreen;
     private LevelSelectScreen levelSelectScreen;
     // Setting screen + nhạc
     private SettingScreen settingScreen;
@@ -159,7 +159,8 @@ public class GameWorldManager {
         if (pauseScreen == null) {
             int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
             int h = Render.GAME_HEIGHT;
-            pauseScreen = new PausedScreen(w, h);
+            pauseScreen = new PausedScreenManager();
+            pauseScreen.initPauseScene(w,h);
 
             // Gắn callback cho các nút
             pauseScreen.setOnResume(() -> {

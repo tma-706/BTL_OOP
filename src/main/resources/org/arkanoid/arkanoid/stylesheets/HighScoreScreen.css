@@ -1,0 +1,75 @@
+@font-face {
+    -fx-font-family: "Minecraft";
+    src: url('../font/Minecraft.ttf');
+}
+
+#rootPane {
+    -fx-background-color: linear-gradient(to bottom, #0f0f12, #1a1a22);
+}
+
+.title {
+    -fx-text-fill: white;
+    -fx-font-family: "Minecraft";
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+}
+
+.table-view {
+    -fx-background-color: rgba(30, 30, 40, 0.8);
+    -fx-font-family: "Minecraft";
+}
+
+.table-view .column-header {
+    -fx-background-color: rgba(50, 50, 70, 0.9);
+    -fx-text-fill: white;
+    -fx-font-family: "Minecraft";
+    -fx-font-weight: bold;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: white;
+    -fx-font-family: "Minecraft";
+}
+
+.table-row-cell:odd {
+    -fx-background-color: rgba(40, 40, 50, 0.5);
+}
+
+.table-row-cell:even {
+    -fx-background-color: rgba(50, 50, 60, 0.5);
+}
+
+.table-row-cell:hover {
+    -fx-background-color: rgba(70, 70, 90, 0.7);
+}
+
+.action-button {
+    -fx-background-color: #6a4bff;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-family: "Minecraft";
+    -fx-padding: 8 16;
+    -fx-background-radius: 6;
+    -fx-min-width: 100;
+}
+
+.action-button:hover {
+    -fx-background-color: #7c5dff;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.action-button:pressed {
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.status {
+    -fx-text-fill: lightgray;
+    -fx-font-family: "Minecraft";
+    -fx-font-size: 14px;
+}
+
+.progress-indicator {
+    -fx-progress-color: #6a4bff;
+}
