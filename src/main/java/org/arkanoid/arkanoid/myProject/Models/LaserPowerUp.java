@@ -1,5 +1,7 @@
 package org.arkanoid.arkanoid.myProject.Models;
 
+import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +43,7 @@ public class LaserPowerUp extends PowerUp {
         if (target instanceof Paddle paddle) {
             long now = System.currentTimeMillis();
             if (now - lastShotTime >= SHOOT_INTERVAL) {
+                MusicService.getInstance().playSfx("org/arkanoid/arkanoid/Sound/laser.mp3", 1);
                 shoot(paddle);
                 lastShotTime = now;
             }
@@ -48,8 +51,8 @@ public class LaserPowerUp extends PowerUp {
     }
 
     private void shoot(Paddle paddle) {
-        int bulletWidth = 6;
-        int bulletHeight = 15;
+        int bulletWidth = 24;
+        int bulletHeight = 30;
         int leftX = paddle.getX() + 10;
         int rightX = paddle.getX() + paddle.getWidth() - bulletWidth - 10;
         int y = paddle.getY() - bulletHeight;

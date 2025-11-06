@@ -7,12 +7,12 @@ import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelConfig;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
-import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelSelectScreen;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.LevelSelectScreen;
 import org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuManager;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.GameOverScreen;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.PausedScreen;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.*;
+import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 import org.arkanoid.arkanoid.myProject.System.UserDatabase.HighScoreService;
-import org.arkanoid.arkanoid.myProject.System.UserDatabase.NameEntryScreen;
+import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NameEntryScreen;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.util.Arrays;
@@ -33,6 +33,18 @@ public class GameWorldManager {
     private boolean pauseToggleLatch = false;
     private PausedScreen pauseScreen;
     private LevelSelectScreen levelSelectScreen;
+    // Setting screen + nhạc
+    private SettingScreen settingScreen;
+    private boolean musicEnabled = true;
+    private double volumeBeforeMute = 0.7;
+    // Highscore screen
+    private HighScoreScreen highScoreScreen;
+    // Help screen
+    private HelpScreen helpScreen;
+    private boolean helpToggleLatch = false;
+    private Scene prevSceneForHelp = null;
+    private GameState prevStateForHelp = null;
+
     private LevelProgress levelProgress = new LevelProgress();
     private List<LevelConfig> levelList = Arrays.asList(
             new LevelConfig(0, "NEON ROSE", "brick_1", 1.00, 1.00, 1.00),
@@ -62,6 +74,7 @@ public class GameWorldManager {
 
     public GameWorldManager() {
         this.currentState = CurrentState.getGameState();
+        nameEntryScreen = new NameEntryScreen(Render.GAME_WIDTH, Render.GAME_HEIGHT, highScoreService);  // Inject service
     }
 
     public void setPrimaryInputHandling(Scene scene) {
@@ -75,9 +88,16 @@ public class GameWorldManager {
     public void initMenuManager() {
         if (menu == null) {
             menu = new MenuManager();
+            // Inject các action cho menu
+            menu.setOnOpenSettings(this::switchToSettings);
+            menu.setOnStartNewGame(this::startNewGameFromMenu);
+            menu.setOnContinueGame(this::continueGameFromMenu);
+            menu.setOnOpenHighscore(this::switchToHighscore);
+            menu.setOnOpenHelp(this::switchToHelp);
             menuScene = menu.initMenuScene();
         }
     }
+
 
     public void initGameplayManager() {
         if (gameManager == null) {
@@ -90,6 +110,32 @@ public class GameWorldManager {
 
         }
         // Start the GameplayManager's own game loop
+    }
+
+    // Tạo mới game hoàn toàn và về trạng thái READY (đang chờ launch bóng)
+    private void startNewGameFromMenu() {
+        ensureGameplayInitialized();
+        gameManager.init();
+        // đảm bảo gameplayScene trỏ đúng root nếu renderer thay đổi
+        javafx.scene.Parent newRoot = gameManager.getRenderer().root;
+        if (gameplayScene == null || gameplayScene.getRoot() != newRoot) {
+            gameplayScene = new javafx.scene.Scene(newRoot,
+                    Render.GAME_WIDTH + Render.STATUS_WIDTH,
+                    Render.GAME_HEIGHT);
+            gameplayScene.setFill(javafx.scene.paint.Color.BLACK);
+        }
+        applyActiveScene(gameplayScene);
+        CurrentState.setGameState(GameState.READY);
+        currentState = GameState.READY;
+        gameManager.drawAll();
+    }
+
+    // Tiếp tục game đang dở, set RUNNING và quay lại gameplayScene
+    private void continueGameFromMenu() {
+        ensureGameplayInitialized();
+        applyActiveScene(gameplayScene);
+        CurrentState.setGameState(GameState.RUNNING);
+        currentState = GameState.RUNNING;
     }
 
     private void ensureMenuInitialized() {
@@ -136,6 +182,16 @@ public class GameWorldManager {
         }
     }
 
+    // Khởi tạo HighScoreScreen và gắn back
+    private void ensureHighscoreInitialized() {
+        if (highScoreScreen == null) {
+            int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
+            int h = Render.GAME_HEIGHT;
+            highScoreScreen = new HighScoreScreen(w, h, highScoreService);
+            highScoreScreen.setOnBack(this::switchToMenu);
+        }
+    }
+
     private void ensureLevelSelectInitialized() {
         if (levelSelectScreen == null) {
             int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
@@ -170,6 +226,16 @@ public class GameWorldManager {
         }
     }
 
+    // Help
+    private void ensureHelpInitialized() {
+        if (helpScreen == null) {
+            int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
+            int h = Render.GAME_HEIGHT;
+            helpScreen = new HelpScreen(w, h);
+            helpScreen.setOnBack(this::returnFromHelp);
+        }
+    }
+
     private void ensureGameOverInitialized() {
         if (gameOverScreen == null) {
             int w = org.arkanoid.arkanoid.myProject.View.Render.GAME_WIDTH + org.arkanoid.arkanoid.myProject.View.Render.STATUS_WIDTH;
@@ -193,36 +259,79 @@ public class GameWorldManager {
         }
     }
 
+    // Java
     private void ensureNameEntryInitialized() {
-        if (nameEntryScreen == null) {
-            int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
-            int h = Render.GAME_HEIGHT;
-            nameEntryScreen = new NameEntryScreen(w, h);
-            nameEntryScreen.setListener(new NameEntryScreen.Listener() {
-                @Override
-                public void onSubmit(String name) {
-                    int score = (gameManager != null) ? gameManager.getScore() : 0;
-                    nameEntryScreen.setStatus("Saving...", javafx.scene.paint.Color.ORANGE);
-                    highScoreService.submitScore(name, score).thenAccept(ok -> Platform.runLater(() -> {
-                        if (!ok) {
-                            nameEntryScreen.setStatus("Save failed. Try again or Skip.", javafx.scene.paint.Color.RED);
-                        } else {
-                            executePendingAction();
-                        }
-                    }));
-                }
+        int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
+        int h = Render.GAME_HEIGHT;
 
-                @Override
-                public void onSkip() {
-                    executePendingAction();
-                }
-            });
+        if (nameEntryScreen == null) {
+            nameEntryScreen = new NameEntryScreen(w, h, highScoreService);
         }
-        // cập nhật điểm lần nào mở cũng đúng
+
+        // Always (re)set the listener so SAVE/SKIP triggers navigation
+        nameEntryScreen.setListener(new NameEntryScreen.Listener() {
+            @Override
+            public void onSubmit(String name) {
+                int score = (gameManager != null) ? gameManager.getScore() : 0;
+                nameEntryScreen.setStatus("Saving...", javafx.scene.paint.Color.ORANGE);
+                highScoreService.submitScore(name, score).thenAccept(ok -> Platform.runLater(() -> {
+                    if (ok) {
+                        nameEntryScreen.setStatus("Saved successfully!", javafx.scene.paint.Color.GREEN);
+                    } else {
+                        nameEntryScreen.setStatus("Saved locally (offline). Will sync later.", javafx.scene.paint.Color.ORANGE);
+                    }
+                    executePendingAction(); // Go to Menu/Retry
+                })).exceptionally(ex -> {
+                    Platform.runLater(() -> nameEntryScreen.setStatus("Save failed: " + ex.getMessage() + ". Try again or Skip.", javafx.scene.paint.Color.RED));
+                    return null;
+                });
+            }
+
+            @Override
+            public void onSkip() {
+                executePendingAction(); // Go to Menu/Retry
+            }
+        });
+
+        // Update score/status every time opening the screen
         int score = (gameManager != null) ? gameManager.getScore() : 0;
         nameEntryScreen.setScore(score);
         nameEntryScreen.setStatus("", javafx.scene.paint.Color.ORANGE);
     }
+
+
+    // Khởi tạo SettingScreen và gắn callback
+    private void ensureSettingInitialized() {
+        if (settingScreen == null) {
+            int w = Render.GAME_WIDTH + Render.STATUS_WIDTH;
+            int h = Render.GAME_HEIGHT;
+            settingScreen = new SettingScreen(w, h);
+
+            // Đồng bộ trạng thái ban đầu theo volume hiện tại (>0 coi như ON)
+            MusicService audio = MusicService.getInstance();
+            musicEnabled = audio.getBgmVolume() > 0.001;
+            volumeBeforeMute = Math.max(audio.getBgmVolume(), 0.7);
+            settingScreen.setMusicState(musicEnabled);
+
+            settingScreen.setOnBack(this::switchToMenu);
+            settingScreen.setOnMusicToggle(on -> {
+                MusicService svc = MusicService.getInstance();
+                if (on) {
+                    // Bật lại: khôi phục volume trước khi mute hoặc mặc định 0.7
+                    double v = (volumeBeforeMute > 0.001) ? volumeBeforeMute : 0.7;
+                    svc.setBgmVolume(v);
+                    musicEnabled = true;
+                } else {
+                    // Tắt: lưu volume hiện tại rồi set 0
+                    double cur = svc.getBgmVolume();
+                    if (cur > 0.001) volumeBeforeMute = cur;
+                    svc.setBgmVolume(0.0);
+                    musicEnabled = false;
+                }
+            });
+        }
+    }
+
 
     private void executePendingAction() {
         if (pendingPostNameAction == PostNameAction.RETRY) {
@@ -267,6 +376,13 @@ public class GameWorldManager {
         currentState = GameState.MENU;
     }
 
+    // Public: mở màn Setting (không đổi GameState để tránh ảnh hưởng update loop)
+    public void switchToSettings() {
+        ensureSettingInitialized();
+        applyActiveScene(settingScreen.getScene());
+        // Giữ CurrentState ở MENU hoặc trạng thái hiện tại
+    }
+
     public void switchToGameplay() {
         ensureGameplayInitialized();
         applyActiveScene(gameplayScene);
@@ -287,6 +403,48 @@ public class GameWorldManager {
         // Giữ nguyên GameState = GAME_OVER để update loop không override
         CurrentState.setGameState(GameState.GAME_OVER);
         currentState = GameState.GAME_OVER;
+    }
+
+    private void switchToHelp() {
+        ensureHelpInitialized();
+        // Lưu state + scene trước khi mở help để quay lại đúng chỗ
+        prevSceneForHelp = this.scene;
+        prevStateForHelp = CurrentState.getGameState();
+
+        // Nếu đang chơi (READY/RUNNING) thì đóng băng về PAUSED
+        if (prevStateForHelp == GameState.RUNNING || prevStateForHelp == GameState.READY) {
+            CurrentState.setGameState(GameState.PAUSED);
+            currentState = GameState.PAUSED;
+        }
+
+        applyActiveScene(helpScreen.getScene());
+        // KHÔNG đổi currentState nếu đang ở MENU/LEVEL_SELECT/GAME_OVER
+    }
+
+    private void returnFromHelp() {
+        // Quay lại scene trước
+        if (prevSceneForHelp != null) {
+            applyActiveScene(prevSceneForHelp);
+        }
+        // Khôi phục GameState trước đó (nếu có)
+        if (prevStateForHelp != null) {
+            CurrentState.setGameState(prevStateForHelp);
+            currentState = prevStateForHelp;
+        }
+        // reset latch để tránh bật lại liền tay
+        helpToggleLatch = true;
+        // clear tham chiếu
+        prevSceneForHelp = null;
+        prevStateForHelp = null;
+    }
+
+
+    // Mở Highscore (kéo dữ liệu top 10 mỗi lần mở)
+    private void switchToHighscore() {
+        ensureHighscoreInitialized();
+        highScoreScreen.loadTop10();
+        applyActiveScene(highScoreScreen.getScene());
+        // Giữ GameState = MENU để loop không can thiệp
     }
 
     private void switchToGameOver() {

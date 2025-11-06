@@ -1,6 +1,7 @@
 // NameEntryScreen.java
-package org.arkanoid.arkanoid.myProject.System.UserDatabase;
+package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -9,11 +10,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+import org.arkanoid.arkanoid.myProject.System.UserDatabase.HighScoreService;
 
 public class NameEntryScreen {
 
     public interface Listener {
         void onSubmit(String name);
+
         void onSkip();
     }
 
@@ -22,8 +25,11 @@ public class NameEntryScreen {
     private final Label scoreLabel = new Label("Score: 0");
     private final TextField nameField = new TextField();
     private final Label status = new Label();
+    private final HighScoreService service;  // Thêm service để submit
 
-    public NameEntryScreen(int width, int height) {
+    public NameEntryScreen(int width, int height, HighScoreService service) {
+        this.service = service;  // Inject service
+
         VBox box = new VBox(12);
         box.setAlignment(Pos.CENTER);
         box.setPadding(new Insets(20));
@@ -61,9 +67,27 @@ public class NameEntryScreen {
                 return;
             }
             setStatus("Saving...", Color.ORANGE);
-            if (listener != null) listener.onSubmit(name);
+
+            // Submit async
+            int currentScore = Integer.parseInt(scoreLabel.getText().replace("Score: ", "").trim());
+            service.submitScore(name, currentScore).thenAccept(success -> {
+                Platform.runLater(() -> {
+                    if (success) {
+                        setStatus("Saved to server!", Color.GREEN);
+                    } else {
+                        setStatus("Saved locally (offline mode). Will sync later.", Color.ORANGE);
+                    }
+                    if (listener != null) listener.onSubmit(name);  // Gọi listener sau submit
+                });
+            }).exceptionally(ex -> {
+                Platform.runLater(() -> setStatus("Error: " + ex.getMessage(), Color.RED));
+                return null;
+            });
         });
-        skipBtn.setOnAction(e -> { if (listener != null) listener.onSkip(); });
+
+        skipBtn.setOnAction(e -> {
+            if (listener != null) listener.onSkip();
+        });
 
         VBox panel = new VBox(14, title, scoreLabel, prompt, nameField, actions, status);
         panel.setAlignment(Pos.CENTER);
@@ -86,8 +110,20 @@ public class NameEntryScreen {
         b.setOnMouseExited(e -> b.setStyle("-fx-background-color: #6a4bff; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 16; -fx-background-radius: 6;"));
     }
 
-    public void setListener(Listener l) { this.listener = l; }
-    public void setScore(int score) { scoreLabel.setText("Score: " + score); }
-    public void setStatus(String msg, Color color) { status.setTextFill(color); status.setText(msg); }
-    public Scene getScene() { return scene; }
+    public void setListener(Listener l) {
+        this.listener = l;
+    }
+
+    public void setScore(int score) {
+        scoreLabel.setText("Score: " + score);
+    }
+
+    public void setStatus(String msg, Color color) {
+        status.setTextFill(color);
+        status.setText(msg);
+    }
+
+    public Scene getScene() {
+        return scene;
+    }
 }
