@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Level;
+package org.arkanoid.arkanoid.myProject.System.Level;
 
 import java.util.prefs.Preferences;
 

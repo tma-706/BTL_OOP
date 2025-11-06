@@ -111,9 +111,6 @@ public class Ball extends MovableObject {
         }
     }
 
-    public void checkCollision() {
-    }
-
     public void bounceX() {
         setVelocityX(-getVelocityX());
         playBounceSfx();

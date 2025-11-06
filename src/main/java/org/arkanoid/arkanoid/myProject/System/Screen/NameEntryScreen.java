@@ -1,5 +1,5 @@
 // NameEntryScreen.java
-package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
+package org.arkanoid.arkanoid.myProject.System.Screen;
 
 import javafx.application.Platform;
 import javafx.geometry.Insets;

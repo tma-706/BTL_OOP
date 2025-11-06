@@ -1,13 +1,10 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
+package org.arkanoid.arkanoid.myProject.System.GameControl;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
-import org.arkanoid.arkanoid.myProject.View.Render;
-
-import java.util.ArrayList;
 
 public class GameplayControl {
 

@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
+package org.arkanoid.arkanoid.myProject.System.Screen;
 
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -49,7 +49,7 @@ public class HighScoreScreen {
         rankCol.setPrefWidth(80);
 
         TableColumn<HighScoreService.Entry, String> nameCol = new TableColumn<>("Name");
-        nameCol.setCellValueFactory(p -> new ReadOnlyObjectWrapper<>(p.getValue().getName()));
+        nameCol.setCellValueFactory(p -> new ReadOnlyObjectWrapper<>(p.getValue().getUsername()));
         nameCol.setPrefWidth(260);
 
         TableColumn<HighScoreService.Entry, Number> scoreCol = new TableColumn<>("Score");

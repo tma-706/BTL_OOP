@@ -1,10 +1,10 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
+package org.arkanoid.arkanoid.myProject.System.GameControl;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
+import org.arkanoid.arkanoid.myProject.System.Screen.NextLevelScreen;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.io.BufferedReader;
@@ -33,6 +33,12 @@ public class InitControl {
     }
 
     public void init() {
+        // Clear TOÀN BỘ lists game objects (quan trọng nhất!)
+        gm.bricks.clear();
+        gm.bullets.clear();
+        gm.powerUps.clear();
+        gm.activePowerUps.clear();
+
         initPaddle();
         initBall();
 

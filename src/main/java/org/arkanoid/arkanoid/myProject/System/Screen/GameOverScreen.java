@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
+package org.arkanoid.arkanoid.myProject.System.Screen;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

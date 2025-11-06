@@ -5,14 +5,12 @@ import javafx.scene.Scene;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
-import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelConfig;
-import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.LevelSelectScreen;
-import org.arkanoid.arkanoid.myProject.System.Controller.Menu.MenuManager;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.*;
+import org.arkanoid.arkanoid.myProject.System.Level.LevelConfig;
+import org.arkanoid.arkanoid.myProject.System.Level.LevelProgress;
+import org.arkanoid.arkanoid.myProject.System.Screen.*;
+import org.arkanoid.arkanoid.myProject.System.Menu.MenuManager;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
 import org.arkanoid.arkanoid.myProject.System.UserDatabase.HighScoreService;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NameEntryScreen;
 import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.util.Arrays;
@@ -59,7 +57,6 @@ public class GameWorldManager {
 
     private enum PostNameAction { RETRY, MENU }
     private PostNameAction pendingPostNameAction = PostNameAction.MENU;
-
     public Scene getActiveScene() {
         return scene;
     }
@@ -132,10 +129,18 @@ public class GameWorldManager {
 
     // Tiếp tục game đang dở, set RUNNING và quay lại gameplayScene
     private void continueGameFromMenu() {
-        ensureGameplayInitialized();
-        applyActiveScene(gameplayScene);
-        CurrentState.setGameState(GameState.RUNNING);
         currentState = GameState.RUNNING;
+        if (gameManager.getCurrentLevelNumber() > 0) { // Check nếu có ongoing level
+            gameManager.getInitControl().positionBallOnPaddle(); // Reset ball vị trí
+            gameManager.ball.setVelocityX(0); // Set vel về 0 (giả sử Ball có setter)
+            gameManager.ball.setVelocityY(0);
+            ensureGameplayInitialized();
+            applyActiveScene(gameplayScene);
+            CurrentState.setGameState(GameState.READY); // Set READY để animate ball
+        } else {
+            // Nếu chưa có level, fallback to new game hoặc menu
+            switchToMenu();
+        }
     }
 
     private void ensureMenuInitialized() {

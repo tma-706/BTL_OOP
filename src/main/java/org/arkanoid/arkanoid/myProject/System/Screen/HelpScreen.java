@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
+package org.arkanoid.arkanoid.myProject.System.Screen;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -30,7 +30,7 @@ public class HelpScreen {
         Text line3 = new Text("A | ← và D | →: Di chuyển paddle bằng phím");
         Text line4 = new Text("ESC | P: Tạm dừng (Pause)");
         Text line5 = new Text("Nút Pause góc phải trên: Mở màn Pause");
-        Text line6 = new Text("F2: Mở/Đóng màn Help");
+        Text line6 = new Text("");
 
         for (Text t : new Text[]{line1, line2, line3, line4, line5, line6}) {
             t.setFill(Color.LIGHTGRAY);

@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Screen;
+package org.arkanoid.arkanoid.myProject.System.Screen;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,8 +9,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelConfig;
-import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
+import org.arkanoid.arkanoid.myProject.System.Level.LevelConfig;
+import org.arkanoid.arkanoid.myProject.System.Level.LevelProgress;
 
 // ... existing code ...
 public class LevelSelectScreen {

@@ -1,9 +1,8 @@
 package org.arkanoid.arkanoid.myProject.System.Controller;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
-import org.arkanoid.arkanoid.myProject.System.Controller.GameControl.*;
-import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
-import org.arkanoid.arkanoid.myProject.System.LoadAssets.MusicService;
+import org.arkanoid.arkanoid.myProject.System.GameControl.*;
+import org.arkanoid.arkanoid.myProject.System.Screen.NextLevelScreen;
 import org.arkanoid.arkanoid.myProject.System.StatesManager;
 import org.arkanoid.arkanoid.myProject.View.Render;
 import org.arkanoid.arkanoid.myProject.View.StatusBar;
@@ -127,6 +126,10 @@ public class GameManager extends StatesManager {
 
     public void setUI(StatusBar statusBar) {
         this.statusBar = statusBar;
+    }
+
+    public InitControl getInitControl() {
+        return initControl;
     }
 
     @Override

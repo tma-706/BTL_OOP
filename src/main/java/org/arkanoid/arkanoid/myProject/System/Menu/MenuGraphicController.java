@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
+package org.arkanoid.arkanoid.myProject.System.Menu;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
