@@ -50,7 +50,7 @@ public class Main extends Application {
         // Java
         var cl = Thread.currentThread().getContextClassLoader();
         System.out.println(cl.getResource("org/arkanoid/arkanoid/Sound/BG_Music.mp3"));
-// nếu in ra null => path còn sai hoặc file không được copy vào target/classes
+        // nếu in ra null => path còn sai hoặc file không được copy vào target/classes
 
         startGameLoop();
         primaryStage.setScene(gameWorldManager.getActiveScene());
