@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.GameControl;
+package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
@@ -33,12 +33,6 @@ public class InitControl {
     }
 
     public void init() {
-        // Clear TOÀN BỘ lists game objects (quan trọng nhất!)
-        gm.bricks.clear();
-        gm.bullets.clear();
-        gm.powerUps.clear();
-        gm.activePowerUps.clear();
-
         initPaddle();
         initBall();
 

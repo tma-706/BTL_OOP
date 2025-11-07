@@ -1,12 +1,11 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
-import org.arkanoid.arkanoid.myProject.Models.*;
+import org.arkanoid.arkanoid.myProject.Models.Brick;
+import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
 import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
-import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
-import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
-import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.util.ArrayList;
 
@@ -18,156 +17,156 @@ public class LevelControl {
         this.gm = gm;
     }
 
-    // ==============================================================
-    // BẮT ĐẦU LEVEL (GỌI TỪ MENU SELECT LEVEL)
-    // ==============================================================
+    // BẮT ĐẦU LEVEL (GỌI TỪ MENU SELECT LEVEL HOẶC START GAME)
     public void startLevel(String mapFile, double ballSpeedMul, double paddleWidthMul, double brickHpMul) {
-        // reset toàn bộ state cũ để tránh chồng map
-        gm.bricks.clear();
-        gm.bullets.clear();
-        gm.powerUps.clear();
-        gm.activePowerUps.clear();
-        gm.isTransitioning = false;
+        gm.getBricks().clear();
+        gm.getBullets().clear();
+        gm.getPowerUps().clear();
+        gm.getActivePowerUps().clear();
+        gm.setTransitioning(false);
 
-        if (gm.renderer != null) {
-            gm.renderer.clearImages();
-            gm.renderer.removeStatusText();
+        if (gm.getRenderer() != null) {
+            gm.getRenderer().clearImages();
+            gm.getRenderer().removeStatusText();
         }
 
-        // Ghi lại index level đang chọn (nếu nằm trong danh sách)
-        for (int i = 0; i < gm.maps.length; i++) {
-            if (gm.maps[i].equals(mapFile)) {
-                gm.selectedLevelIdx = i;
+        // Xác định index của map
+        for (int i = 0; i < gm.getMaps().length; i++) {
+            if (gm.getMaps()[i].equals(mapFile)) {
+                gm.setSelectedLevelIdx(i);
                 break;
             }
         }
 
-        // load bricks mới
+        // Load bricks mới
         new InitControl(gm).initBricks(mapFile);
 
-        // setup paddle
-        int newWidth = (int) Math.max(40, Math.round(gm.paddle.getWidth() * paddleWidthMul));
-        gm.paddle.setWidth(newWidth);
+        // Setup paddle
+        int newWidth = (int) Math.max(40, Math.round(gm.getPaddle().getWidth() * paddleWidthMul));
+        gm.getPaddle().setWidth(newWidth);
 
-        // setup ball
-        gm.ball.setSpeed((int) Math.max(1, Math.round(gm.ball.getSpeed() * ballSpeedMul)));
+        // Setup ball speed
+        gm.getBall().setSpeed((int) Math.max(1, Math.round(gm.getBall().getSpeed() * ballSpeedMul)));
 
-        // scale HP bricks
-        for (Brick b : new ArrayList<>(gm.bricks)) {
+        // Scale máu của bricks
+        for (Brick b : new ArrayList<>(gm.getBricks())) {
             int hp = Math.max(1, (int) Math.round(b.getHitPoints() * brickHpMul));
             b.setHitPoints(hp);
         }
 
-        // đặt bóng lên paddle
+        // Đặt bóng lên paddle (đứng yên)
         new InitControl(gm).positionBallOnPaddle();
 
-        // vẽ toàn bộ
+        // Vẽ frame đầu tiên
         new GameplayControl(gm).drawAll();
 
+        // Hiện popup LEVEL X khi bắt đầu chơi
+        showLevelPopup(getCurrentLevelNumber());
+
+        // Đặt trạng thái READY
         CurrentState.setGameState(GameState.READY);
     }
 
-    // ==============================================================
-    // NEXT MAP – GỌI SAU KHI PHÁ HẾT GẠCH (CẢ CHƠI THƯỜNG VÀ CHỌN MAP)
-    // ==============================================================
+    // SAU KHI PHÁ HẾT GẠCH – CHUYỂN LEVEL TIẾP THEO
     public void nextMap() {
-        gm.bricks.clear();
-        gm.bullets.clear();
-        gm.powerUps.clear();
-        gm.activePowerUps.clear();
-        if (gm.isTransitioning) {
+        if (gm.isTransitioning()) {
             return;
         }
-        gm.isTransitioning = true;
 
-        // xác định chỉ số map hiện tại
-        int currentIdx = (gm.selectedLevelIdx >= 0) ? gm.selectedLevelIdx : gm.currentMap;
+        gm.setTransitioning(true);
 
-        // chấm sao cho map vừa hoàn thành
-        new LevelProgress().onLevelCleared(currentIdx, 3);
-
-        // tăng chỉ số map
+        int currentIdx = (gm.getSelectedLevelIdx() >= 0)
+                ? gm.getSelectedLevelIdx()
+                : gm.getCurrentMap();
         int nextIdx = currentIdx + 1;
 
-        // nếu vượt quá số map → hiện COMPLETE
-        if (nextIdx >= gm.maps.length) {
-            showCompleteScreen();
+        new LevelProgress().onLevelCleared(currentIdx, 3);
+
+        if (nextIdx >= gm.getMaps().length) {
+            showCompletePopup(currentIdx + 1, true);
             return;
         }
 
-        // nếu là chế độ chọn level, cũng cho qua màn kế
-        gm.currentMap = nextIdx;
-        gm.selectedLevelIdx = nextIdx;
+        gm.setCurrentMap(nextIdx);
+        gm.setSelectedLevelIdx(nextIdx);
 
-        // clear toàn bộ trước khi load map mới
-
-        if (gm.renderer != null) {
-            gm.renderer.clearImages();
-            gm.renderer.removeStatusText();
-        }
-
-        // load map kế tiếp
-        new InitControl(gm).initBricks(gm.maps[nextIdx]);
-        new InitControl(gm).positionBallOnPaddle();
-
-        // vẽ lại tất cả
-        if (gm.renderer != null) {
-            new GameplayControl(gm).drawAll();
-        }
-
-        CurrentState.setGameState(GameState.READY);
-        showNextLevelScreen();
+        showCompletePopup(currentIdx + 1, false);
     }
 
-    // ==============================================================
-    // HIỆN MÀN COMPLETE (KHI HẾT MAP)
-    // ==============================================================
-    public void showCompleteScreen() {
+    // POPUP "LEVEL X" (KHI BẮT ĐẦU LEVEL)
+    public void showLevelPopup(int levelNum) {
         new GameplayControl(gm).playLevelCompletedSfx();
+        gm.setTransitioning(true);
 
-        if (gm.nextLevelScreen == null && gm.renderer != null) {
-            gm.nextLevelScreen = new NextLevelScreen(gm.renderer.gamePane);
+        if (gm.getNextLevelScreen() == null && gm.getRenderer() != null) {
+            gm.setNextLevelScreen(new NextLevelScreen(gm.getRenderer().gamePane));
         }
 
-        gm.nextLevelScreen.show("COMPLETE!", new Runnable() {
-            @Override
-            public void run() {
-                if (gm.renderer != null) {
-                    gm.renderer.showGameWin();
-                }
-                gm.isTransitioning = false;
-            }
-        });
-    }
-
-    // ==============================================================
-    // HIỆN “LEVEL X” KHI LOAD MỚI MAP TIẾP THEO
-    // ==============================================================
-    public void showNextLevelScreen() {
-        new GameplayControl(gm).playLevelCompletedSfx();
-
-        if (gm.nextLevelScreen == null && gm.renderer != null) {
-            gm.nextLevelScreen = new NextLevelScreen(gm.renderer.gamePane);
-        }
-
-        int levelNum = (gm.selectedLevelIdx >= 0 ? gm.selectedLevelIdx : gm.currentMap) + 1;
-
-        gm.nextLevelScreen.show("LEVEL " + levelNum, () -> {
-            new InitControl(gm).initBricks(gm.maps[levelNum - 1]);
+        gm.getNextLevelScreen().show("LEVEL " + levelNum, () -> {
+            gm.setTransitioning(false);
             new InitControl(gm).positionBallOnPaddle();
             CurrentState.setGameState(GameState.READY);
-            gm.isTransitioning = false;
         });
     }
 
-    // ==============================================================
-    // LẤY SỐ LEVEL HIỆN TẠI
-    // ==============================================================
-    public int getCurrentLevelNumber() {
-        if (gm.selectedLevelIdx >= 0) {
-            return gm.selectedLevelIdx + 1;
-        } else {
-            return gm.currentMap + 1;
+    // POPUP "COMPLETE LEVEL X" (KHI HOÀN THÀNH 1 MÀN)
+    private void showCompletePopup(int completedLevel, boolean isFinal) {
+        new GameplayControl(gm).playLevelCompletedSfx();
+        gm.setTransitioning(true);
+
+        if (gm.getNextLevelScreen() == null && gm.getRenderer() != null) {
+            gm.setNextLevelScreen(new NextLevelScreen(gm.getRenderer().gamePane));
         }
+
+        gm.getNextLevelScreen().show("COMPLETE LV " + completedLevel, () -> {
+            if (isFinal) {
+                if (gm.getRenderer() != null) {
+                    gm.getRenderer().showGameWin();
+                }
+                gm.setTransitioning(false);
+                return;
+            }
+
+            prepareNextLevel();
+        });
+    }
+
+    // LOAD MAP TIẾP THEO SAU KHI POPUP "COMPLETE" KẾT THÚC
+    private void prepareNextLevel() {
+        gm.getBricks().clear();
+        gm.getBullets().clear();
+        gm.getPowerUps().clear();
+        gm.getActivePowerUps().clear();
+
+        if (gm.getRenderer() != null) {
+            gm.getRenderer().clearImages();
+            gm.getRenderer().removeStatusText();
+        }
+
+        int idx = (gm.getSelectedLevelIdx() >= 0)
+                ? gm.getSelectedLevelIdx()
+                : gm.getCurrentMap();
+
+        if (idx < 0 || idx >= gm.getMaps().length) {
+            return;
+        }
+
+        new InitControl(gm).initBricks(gm.getMaps()[idx]);
+        new InitControl(gm).positionBallOnPaddle();
+        new GameplayControl(gm).drawAll();
+
+        gm.setTransitioning(false);
+        CurrentState.setGameState(GameState.READY);
+
+        // Hiện popup LEVEL map kế tiếp
+        showLevelPopup(idx + 1);
+    }
+
+    // LẤY SỐ LEVEL HIỆN TẠI
+    public int getCurrentLevelNumber() {
+        if (gm.getSelectedLevelIdx() >= 0) {
+            return gm.getSelectedLevelIdx() + 1;
+        }
+        return gm.getCurrentMap() + 1;
     }
 }

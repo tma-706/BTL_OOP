@@ -35,8 +35,8 @@ public class HighScoreScreenGraphicController {
         rankCol.setPrefWidth(80);
 
         TableColumn<HighScoreService.Entry, String> nameCol = new TableColumn<>("Name");
-        /*nameCol.setCellValueFactory(p ->
-            new ReadOnlyObjectWrapper<>(p.getValue().getUsername()));*/
+        nameCol.setCellValueFactory(p ->
+            new ReadOnlyObjectWrapper<>(p.getValue().getUsername()));
         nameCol.setPrefWidth(260);
 
         TableColumn<HighScoreService.Entry, Number> scoreCol = new TableColumn<>("Score");
