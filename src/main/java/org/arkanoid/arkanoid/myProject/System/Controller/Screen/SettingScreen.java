@@ -27,6 +27,12 @@ public class SettingScreen {
     private java.util.function.Consumer<Boolean> onMusicToggle;
     private java.util.function.Consumer<Boolean> onSfxToggle;
 
+    /**
+     * Khởi tạo màn hình cài đặt với kích thước cho trước.
+     *
+     * @param width  chiều rộng của màn hình
+     * @param height chiều cao của màn hình
+     */
     public SettingScreen(int width, int height) {
         this.width = width;
         this.height = height;
@@ -124,6 +130,7 @@ public class SettingScreen {
         return scene;
     }
 
+    /** Thiết lập hành động khi nhấn nút BACK. */
     public void setOnBack(Runnable onBack) {
         this.onBack = onBack;
     }

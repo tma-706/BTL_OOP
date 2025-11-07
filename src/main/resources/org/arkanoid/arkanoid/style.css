@@ -1,6 +1,6 @@
 @font-face {
     -fx-font-family: "Minecraft";
-    src: url('font/Minecraft.ttf');
+    src: url("font/Minecraft.ttf");
 }
 
 #titleLabel {
@@ -10,33 +10,43 @@
     -fx-font-family: "Arial Black";
 }
 
-.list-cell {
-    fx-alignment: center;
-    -fx-background-color: transparent;
+/* TIÊU ĐỀ GLOW */
+#titleLabel, .glow-text {
+    -fx-font-size: 100px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FEF3C7;
+    -fx-font-family: "Minecraft";
+    -fx-effect: dropshadow(gaussian, #8B5CF6, 30, 0.9, 0, 0);
+    -fx-stroke: #D8B4FE;
+    -fx-stroke-width: 3;
 }
 
 .list-cell:filled {
     -fx-alignment: center;
+    -fx-background-color: transparent;
 }
+.list-cell:filled { -fx-alignment: center; }
 
+/* MENU LIST */
 #menuList {
     -fx-background-color: #1b1b1b;
     -fx-pref-height: 500;
-    -fx-padding: 20;
     -fx-pref-width: 500;
+    -fx-padding: 20;
     -fx-alignment: center;
 }
 
+/* NÚT XANH */
 .button {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
     -fx-font-family: "Minecraft";
-    -fx-text-fill: #1a1a1a;
-    -fx-background-color: #1a1a1a;
-
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: transparent;
     -fx-background-image: url("image/GreenButtonbg.png");
     -fx-background-repeat: no-repeat;
     -fx-background-position: center;
+    -fx-background-size: 100% 100%;
     -fx-pref-width: 250;
     -fx-pref-height: 90;
     -fx-alignment: center;
