@@ -1,0 +1,63 @@
+@font-face {
+    -fx-font-family: "Minecraft";
+    src: url('../font/Minecraft.ttf');
+}
+
+#mainBox {
+    -fx-background-color: rgba(0, 0, 0, 0.85);
+}
+
+.panel {
+    -fx-background-color: linear-gradient(#4b33a5, #3b2a86);
+    -fx-border-color: #9a86ff;
+    -fx-border-width: 3;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.title {
+    -fx-text-fill: white;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Minecraft";
+}
+
+.score {
+    -fx-text-fill: #ddddff;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Minecraft";
+}
+
+.prompt {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-family: "Minecraft";
+}
+
+.text-field {
+    -fx-font-family: "Minecraft";
+}
+
+.action-button {
+    -fx-background-color: #6a4bff;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-family: "Minecraft";
+    -fx-padding: 8 16;
+    -fx-background-radius: 6;
+}
+
+.action-button:hover {
+    -fx-background-color: #7c5dff;
+}
+
+.action-button:pressed {
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+}
+
+.status {
+    -fx-font-family: "Minecraft";
+    -fx-font-size: 14px;
+}

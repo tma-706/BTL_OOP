@@ -1,0 +1,42 @@
+@font-face {
+    -fx-font-family: "Minecraft";
+    src: url('../font/Minecraft.ttf');
+}
+
+#MainPane {
+    -fx-background-color: rgba(10, 10, 40, 0.95);
+    -fx-alignment: center;
+}
+
+#MainBox {
+    -fx-background-color: #1b1b1b;
+    -fx-background-image: url("../image/bg.jpg");
+    -fx-alignment: center;
+    -fx-padding: 20;
+    -fx-pref-width: 500;
+    -fx-pref-height: 500;
+}
+
+.button {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-font-family: "Minecraft";
+    -fx-text-fill: #1a1a1a;
+    -fx-background-color: transparent;
+    -fx-alignment: center;
+    -fx-pref-width: 250;
+    -fx-pref-height: 90;
+    -fx-background-image: url("../image/GreenButtonbg.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+}
+
+.button:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.button:pressed {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}

@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.GameControl;
+package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
 import org.arkanoid.arkanoid.myProject.Models.*;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
@@ -6,6 +6,7 @@ import org.arkanoid.arkanoid.myProject.System.Controller.Level.LevelProgress;
 import org.arkanoid.arkanoid.myProject.System.Controller.Screen.NextLevelScreen;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
+import org.arkanoid.arkanoid.myProject.View.Render;
 
 import java.util.ArrayList;
 

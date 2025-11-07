@@ -19,7 +19,8 @@ module org.arkanoid.arkanoid {
     exports org.arkanoid.arkanoid.myProject.System.Controller;
     opens org.arkanoid.arkanoid.myProject.System.Controller to javafx.fxml;
     exports org.arkanoid.arkanoid.myProject.System.Controller.Menu;
-    opens org.arkanoid.arkanoid.myProject.System.Controller.Menu to javafx.fxml;// Export package Models nếu cần
+    opens org.arkanoid.arkanoid.myProject.System.Controller.Menu to javafx.fxml;
+    exports org.arkanoid.arkanoid.myProject.System.Controller.Screen;
+    opens org.arkanoid.arkanoid.myProject.System.Controller.Screen to javafx.fxml;
     opens org.arkanoid.arkanoid.myProject.System.UserDatabase to com.google.gson;
-    opens org.arkanoid.arkanoid.myProject.System.Controller.Screen to com.google.gson;
 }

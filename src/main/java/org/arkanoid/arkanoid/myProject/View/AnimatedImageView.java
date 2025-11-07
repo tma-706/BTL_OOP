@@ -14,23 +14,33 @@ import javafx.util.Duration;
  */
 public class AnimatedImageView extends ImageView {
 
-    /** Danh sách frame của ảnh động */
+    /**
+     * Danh sách frame của ảnh động
+     */
     private final Image[] frames;
-    /** Bộ đếm thời gian để chuyển frame */
+    /**
+     * Bộ đếm thời gian để chuyển frame
+     */
     private final Timeline timeline;
-    /** Chỉ số frame hiện tại */
-    private int currentFrame = 0;
-    /** Số vòng lặp đã hoàn thành */
-    private int loopsCompleted = 0;
-    /** Số vòng lặp tối đa (-1 = vô hạn) */
+    /**
+     * Số vòng lặp tối đa (-1 = vô hạn)
+     */
     private final int maxLoops;
+    /**
+     * Chỉ số frame hiện tại
+     */
+    private int currentFrame = 0;
+    /**
+     * Số vòng lặp đã hoàn thành
+     */
+    private int loopsCompleted = 0;
 
     /**
      * Tạo ảnh động từ mảng frame.
      *
-     * @param frames     Mảng các frame (ảnh tĩnh)
-     * @param fps        Số khung hình/giây
-     * @param loopCount  Số lần lặp (-1 = vô hạn)
+     * @param frames    Mảng các frame (ảnh tĩnh)
+     * @param fps       Số khung hình/giây
+     * @param loopCount Số lần lặp (-1 = vô hạn)
      */
     public AnimatedImageView(Image[] frames, double fps, int loopCount) {
         this.frames = frames;
@@ -50,7 +60,9 @@ public class AnimatedImageView extends ImageView {
         timeline.setCycleCount(Timeline.INDEFINITE);
     }
 
-    /** Chuyển sang frame kế tiếp và xử lý kết thúc vòng lặp */
+    /**
+     * Chuyển sang frame kế tiếp và xử lý kết thúc vòng lặp
+     */
     private void nextFrame() {
         currentFrame = (currentFrame + 1) % frames.length;
         setImage(frames[currentFrame]);
@@ -65,27 +77,35 @@ public class AnimatedImageView extends ImageView {
         }
     }
 
-    /** Bắt đầu phát animation (nếu chưa đạt giới hạn vòng lặp) */
+    /**
+     * Bắt đầu phát animation (nếu chưa đạt giới hạn vòng lặp)
+     */
     public void play() {
         if (maxLoops == -1 || loopsCompleted < maxLoops) {
             timeline.playFromStart();
         }
     }
 
-    /** Dừng animation và trở về frame đầu tiên */
+    /**
+     * Dừng animation và trở về frame đầu tiên
+     */
     public void stop() {
         timeline.stop();
         currentFrame = 0;
         setImage(frames[0]);
     }
 
-    /** Đặt lại toàn bộ trạng thái animation (chưa chạy lần nào) */
+    /**
+     * Đặt lại toàn bộ trạng thái animation (chưa chạy lần nào)
+     */
     public void reset() {
         stop();
         loopsCompleted = 0;
     }
 
-    /** Tự xóa khỏi parent Pane (phải gọi trên JavaFX Application Thread) */
+    /**
+     * Tự xóa khỏi parent Pane (phải gọi trên JavaFX Application Thread)
+     */
     public void removeFromParent() {
         Platform.runLater(() -> {
             if (getParent() instanceof Pane parent) {

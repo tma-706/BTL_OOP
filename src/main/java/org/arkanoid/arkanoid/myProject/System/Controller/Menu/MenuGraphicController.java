@@ -1,12 +1,10 @@
 package org.arkanoid.arkanoid.myProject.System.Controller.Menu;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.collections.FXCollections;
 import javafx.util.Callback;
+import javafx.application.Platform;
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameState;
 
@@ -15,14 +13,13 @@ import java.util.Map;
 import java.util.Optional;
 
 public class MenuGraphicController {
-    @FXML
-    private Label statusLabel;
-
-    @FXML
-    private ListView<String> menuList;
-
     // Map tên item -> hành vi
     private final Map<String, Runnable> actions = new LinkedHashMap<>();
+
+    @FXML
+    private Label statusLabel;
+    @FXML
+    private ListView<String> menuList;
 
     // Callback được inject từ MenuManager/GameWorldManager
     private Runnable onOpenSettings;
@@ -32,6 +29,7 @@ public class MenuGraphicController {
     private Runnable onOpenHelp;
 
     public MenuGraphicController() {
+
     }
 
     @FXML
@@ -45,43 +43,36 @@ public class MenuGraphicController {
         actions.put("HIGHSCORE", this::handleHighscore);
         actions.put("EXIT", this::handleExit);
 
-        // Đẩy item vào ListView
         menuList.setItems(FXCollections.observableArrayList(actions.keySet()));
-
-        // Mỗi ô là 1 Button
-        menuList.setCellFactory(new Callback<>() {
+        menuList.setCellFactory(lv -> new ListCell<>() {
+            private final Button btn = new Button();
+            {
+                btn.getStyleClass().add("purple-button");
+                btn.setPrefHeight(50);
+                btn.setPrefWidth(250);
+                btn.setMaxWidth(250);
+                btn.setOnAction(e -> {
+                    String key = getItem();
+                    Runnable r = actions.get(key);
+                    if (r != null) r.run();
+                });
+            }
             @Override
-            public ListCell<String> call(ListView<String> lv) {
-                return new ListCell<>() {
-                    private final Button btn = new Button();
-
-                    {
-                        //  btn.setMaxWidth(Double.MAX_VALUE);
-                        btn.setOnAction(e -> {
-                            String key = getItem();
-                            Runnable r = actions.get(key);
-                            if (r != null) r.run();
-                        });
-                    }
-
-                    @Override
-                    protected void updateItem(String item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || item == null) {
-                            setGraphic(null);
-                        } else {
-                            btn.setText(item);
-                            setGraphic(btn);
-                        }
-                    }
-                };
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setGraphic(null);
+                } else {
+                    btn.setText(item);
+                    setGraphic(btn);
+                }
             }
         });
 
         // Khóa chiều cao để chỉ hiển thị đúng 4 hàng, phần còn lại scroll
-        //double cell = 100; // chiều cao ước lượng cho 1 nút
-        //menuList.setFixedCellSize(cell);
-        //menuList.setPrefHeight(cell * 4 + 2);// 4 hàng
+        // double cell = 100; // chiều cao ước lượng cho 1 nút
+        // menuList.setFixedCellSize(cell);
+        // menuList.setPrefHeight(cell * 4 + 2);// 4 hàng
         menuList.setFocusTraversable(false);
 
         // Lăn chuột: mặc định ListView đã hỗ trợ, không cần code thêm
@@ -148,7 +139,7 @@ public class MenuGraphicController {
 
     private void handleExit() {
         statusLabelSet("Exiting...");
-        javafx.application.Platform.exit();
+        Platform.exit();
     }
 
     private void statusLabelSet(String text) {
@@ -181,10 +172,12 @@ public class MenuGraphicController {
     private void handleButtonClick() {
         handleStartGame();
     }
+
     @FXML
     private void handleInstructions() {
         handleContinue();
     }
+
     @FXML
     private void handleExitLegacy() { // nếu FXML cũ còn gọi #handleExit
         handleExit();
