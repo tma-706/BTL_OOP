@@ -1,4 +1,4 @@
-package org.arkanoid.arkanoid.myProject.System.GameControl;
+package org.arkanoid.arkanoid.myProject.System.Controller.GameControl;
 
 import org.arkanoid.arkanoid.myProject.System.Controller.CurrentState;
 import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
