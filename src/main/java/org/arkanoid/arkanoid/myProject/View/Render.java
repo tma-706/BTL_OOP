@@ -1,15 +1,15 @@
 package org.arkanoid.arkanoid.myProject.View;
 
 import javafx.application.Platform;
-import javafx.scene.layout.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
-import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.Models.*;
+import org.arkanoid.arkanoid.myProject.System.Controller.GameManager;
 import org.arkanoid.arkanoid.myProject.System.LoadAssets.ImageLoader;
 
 import java.util.HashMap;
@@ -24,40 +24,33 @@ public class Render {
     public static final int GAME_WIDTH = 720;
     public static final int GAME_HEIGHT = 700;
     public static final int STATUS_WIDTH = 150;
-
+    // Dùng để quản lý ImageView của từng GameObject
+    private static final HashMap<GameObject, ImageView> imageBox = new HashMap<>();
+    // ===== UI COMPONENTS =====
+    public final HBox root = new HBox();
+    public final Pane gamePane = new Pane();
     // ===== SINGLETON LOADER =====
     private final ImageLoader loader = ImageLoader.getInstance();
-
     // ===== GAME IMAGE RESOURCES =====
     private final Image bgImage = loader.loadFromFileName("bg.jpg");
     private final Image PADDLE_IMG = loader.loadFromFileName("paddle.png");
     private final Image BALL_IMG = loader.loadFromFileName("blue_ball.png");
     private final Image BRICKS_IMG = loader.loadFromFileName("bricks.png");
-    private final Image BULLET_IMG = loader.loadFromFileName("bullets.png");
-
-    // Power-ups
-    private final Image EXPAND_POWER_UP_IMG = loader.loadFromFileName("Card_Expand_Paddle.png");
-    private final Image BALL_POWER_UP_IMG = loader.loadFromFileName("Card_Ball_Speed.jpg");
-    private final Image LASER_POWER_UP_IMG = loader.loadFromFileName("Card_Laser.png");
-
     // Brick sprites (cắt từ sprite sheet)
     private final Image STRONG_BRICK = loader.getTile(BRICKS_IMG, 1, 0, 80, 30);
     private final Image SUPER_BRICK4 = loader.getTile(BRICKS_IMG, 3, 0, 80, 30);
     private final Image NORMAL_BRICK = loader.getTile(BRICKS_IMG, 5, 0, 80, 30);
     private final Image SUPER_BRICK3 = loader.getTile(BRICKS_IMG, 0, 0, 80, 30);
     private final Image UNBREAKABLE_BRICK = loader.getTile(BRICKS_IMG, 4, 0, 80, 30);
-
-    // ===== UI COMPONENTS =====
-    public final HBox root = new HBox();
+    private final Image BULLET_IMG = loader.loadFromFileName("bullets.png");
+    // Power-ups
+    private final Image EXPAND_POWER_UP_IMG = loader.loadFromFileName("Card_Expand_Paddle.png");
+    private final Image BALL_POWER_UP_IMG = loader.loadFromFileName("Card_Ball_Speed.jpg");
+    private final Image LASER_POWER_UP_IMG = loader.loadFromFileName("Card_Laser.png");
     private final StackPane gameLayer = new StackPane();
     private final StackPane overlayPane = new StackPane();
-    public final Pane gamePane = new Pane();
-    private StatusBar statusBar;
-
-    // Dùng để quản lý ImageView của từng GameObject
-    private static final HashMap<GameObject, ImageView> imageBox = new HashMap<>();
     private final Text statusText = new Text("Click to start");
-
+    private StatusBar statusBar;
     private GameManager gameManager;
 
     // ===== CONSTRUCTOR =====
@@ -67,7 +60,9 @@ public class Render {
         root.getChildren().addAll(gameLayer, new VBox()); // placeholder cho status bar
     }
 
-    /** Thiết lập background */
+    /**
+     * Thiết lập background
+     */
     private void setupBackground() {
         BackgroundImage bg = new BackgroundImage(
                 bgImage,
@@ -81,7 +76,9 @@ public class Render {
         gameLayer.setBackground(new Background(bg));
     }
 
-    /** Tạo lớp hiển thị chính của game */
+    /**
+     * Tạo lớp hiển thị chính của game
+     */
     private void setupGameLayer() {
         gameLayer.setPrefSize(GAME_WIDTH, GAME_HEIGHT);
 
@@ -97,7 +94,9 @@ public class Render {
 
     // ===== DRAWING METHODS =====
 
-    /** Vẽ hoặc cập nhật một GameObject */
+    /**
+     * Vẽ hoặc cập nhật một GameObject
+     */
     public void drawImage(GameObject obj) {
         ImageView img = imageBox.get(obj);
         boolean isNew = (img == null);
@@ -117,7 +116,9 @@ public class Render {
         img.setY(obj.getY());
     }
 
-    /** Tạo ImageView tương ứng với loại GameObject */
+    /**
+     * Tạo ImageView tương ứng với loại GameObject
+     */
     private ImageView createImageViewFor(GameObject obj) {
         if (obj instanceof Paddle paddle) {
             ImageView view = new ImageView(PADDLE_IMG);
@@ -138,7 +139,9 @@ public class Render {
         else return new ImageView(); // fallback
     }
 
-    /** Cập nhật hình ảnh nếu đối tượng thay đổi trạng thái (đặc biệt là brick) */
+    /**
+     * Cập nhật hình ảnh nếu đối tượng thay đổi trạng thái (đặc biệt là brick)
+     */
     private void updateImageIfNeeded(GameObject obj, ImageView img) {
         if (obj instanceof Paddle paddle) {
             img.setFitWidth(paddle.getWidth());
@@ -187,7 +190,9 @@ public class Render {
 
     // ===== STATUS BAR =====
 
-    /** Gắn thanh trạng thái (UI bên phải) vào giao diện */
+    /**
+     * Gắn thanh trạng thái (UI bên phải) vào giao diện
+     */
     public void initializeUI(GameManager gm) {
         this.statusBar = new StatusBar(gm);
         gm.setUI(statusBar);
@@ -197,7 +202,9 @@ public class Render {
 
     // ===== EFFECTS =====
 
-    /** Hiển thị hiệu ứng animation tại vị trí của obj */
+    /**
+     * Hiển thị hiệu ứng animation tại vị trí của obj
+     */
     public void applyEffectOn(GameObject obj, String sheet, int w, int h, int frameCount) {
         ImageView effect = AnimationManager.createAnimatedView(sheet, w, h, frameCount, 24, 1);
         effect.setX(obj.getX() + obj.getWidth() / 2 - w / 2);
@@ -205,5 +212,4 @@ public class Render {
 
         Platform.runLater(() -> gamePane.getChildren().add(effect));
     }
-
 }

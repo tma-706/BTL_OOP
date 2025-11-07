@@ -6,6 +6,14 @@ public class Paddle extends MovableObject {
     private int moveSpeed;
     private String currentPowerUp;
 
+    public Paddle() {
+        super();
+    }
+
+    public Paddle(int x, int y, int width, int height) {
+        super(x, y, width, height);
+    }
+
     public int getSpeed() {
         return moveSpeed;
     }
@@ -20,14 +28,6 @@ public class Paddle extends MovableObject {
 
     public void setCurrentPowerUp(String currentPowerUp) {
         this.currentPowerUp = currentPowerUp;
-    }
-
-    public Paddle() {
-        super();
-    }
-
-    public Paddle(int x, int y, int width, int height) {
-        super(x, y, width, height);
     }
 
     public void moveLeft() {

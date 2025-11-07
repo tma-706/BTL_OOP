@@ -2,6 +2,7 @@ package org.arkanoid.arkanoid.myProject.Models;
 
 public class ExpandPaddlePowerUp extends PowerUp {
     private int oldWidth;
+
     public ExpandPaddlePowerUp(int x, int y) {
         super(x, y, 50, 61);
         this.type = "ExpandPaddle";

@@ -3,6 +3,18 @@ package org.arkanoid.arkanoid.myProject.Models;
 public abstract class MovableObject extends GameObject {
     private int velocityX, velocityY;
 
+    public MovableObject() {
+        super(0, 0, 0, 0);
+        this.velocityX = 0;
+        this.velocityY = 0;
+    }
+
+    public MovableObject(int x, int y, int width, int height) {
+        super(x, y, width, height);
+        this.velocityX = 0;
+        this.velocityY = 0;
+    }
+
     public int getVelocityX() {
         return velocityX;
     }
@@ -26,16 +38,4 @@ public abstract class MovableObject extends GameObject {
     }
 
     public abstract void move();
-
-    public MovableObject() {
-        super(0, 0, 0, 0);
-        this.velocityX = 0;
-        this.velocityY = 0;
-    }
-
-    public MovableObject(int x, int y, int width, int height) {
-        super(x, y, width, height);
-        this.velocityX = 0;
-        this.velocityY = 0;
-    }
 }

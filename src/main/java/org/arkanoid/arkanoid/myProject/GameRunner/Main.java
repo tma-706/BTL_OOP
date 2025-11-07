@@ -13,6 +13,10 @@ public class Main extends Application {
     private static GameWorldManager gameWorldManager;
     private static Stage primaryStage;
 
+    public static void main(String[] args) {
+        launch(args);
+    }
+
     public void startGameLoop() {
         if (gameLoop != null) return;
         gameLoop =
@@ -46,7 +50,7 @@ public class Main extends Application {
         // Java
         var cl = Thread.currentThread().getContextClassLoader();
         System.out.println(cl.getResource("org/arkanoid/arkanoid/Sound/BG_Music.mp3"));
-// nếu in ra null => path còn sai hoặc file không được copy vào target/classes
+        // nếu in ra null => path còn sai hoặc file không được copy vào target/classes
 
         startGameLoop();
         primaryStage.setScene(gameWorldManager.getActiveScene());
@@ -61,10 +65,5 @@ public class Main extends Application {
         // Dọn audio khi thoát game
         MusicService.getInstance().shutdown();
         super.stop();
-    }
-
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }

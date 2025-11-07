@@ -3,6 +3,13 @@
     src: url("font/Minecraft.ttf");
 }
 
+#titleLabel {
+    -fx-font-size: 100px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #00ffff;
+    -fx-font-family: "Arial Black";
+}
+
 /* TIÊU ĐỀ GLOW */
 #titleLabel, .glow-text {
     -fx-font-size: 100px;
@@ -14,8 +21,7 @@
     -fx-stroke-width: 3;
 }
 
-/* LIST CELL */
-.list-cell {
+.list-cell:filled {
     -fx-alignment: center;
     -fx-background-color: transparent;
 }
@@ -44,38 +50,25 @@
     -fx-pref-width: 250;
     -fx-pref-height: 90;
     -fx-alignment: center;
-    -fx-cursor: hand;
 }
-.button:hover { -fx-scale-x: 1.05; -fx-scale-y: 1.05; }
 
-/* NÚT TÍM PASTEL */
 .purple-button {
-    -fx-background-color: #8B5CF6;
-    -fx-text-fill: #FEF3C7;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-font-family: "Minecraft";
-    -fx-padding: 16 70;
-    -fx-background-radius: 40;
-    -fx-effect: dropshadow(gaussian, #6D28D9, 15, 0.6, 0, 6);
-}
-.purple-button:hover {
-    -fx-background-color: #A78BFA;
-    -fx-scale-x: 1.05;
-}
-
-/* TOGGLE BUTTON */
-.toggle-button {
-    -fx-background-color: #2d3748;
-    -fx-text-fill: #e2e8f0;
+    -fx-background-color: #D5BAFF; /* Tím royal */
+    -fx-text-fill: #FFD700; /* Vàng pastel */
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-font-family: "Minecraft";
+    -fx-padding: 12 45;
     -fx-background-radius: 30;
-    -fx-padding: 14 50;
+    -fx-effect: dropshadow(gaussian, #6D28D9, 12, 0.4, 0, 4);
+    -fx-cursor: hand;
 }
-.toggle-button:selected {
-    -fx-background-color: #8B5CF6;
-    -fx-text-fill: #FEF3C7;
-    -fx-effect: dropshadow(gaussian, #D8B4FE, 10, 0.7, 0, 0);
+
+.purple-button:hover {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.purple-button:pressed {
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
 }

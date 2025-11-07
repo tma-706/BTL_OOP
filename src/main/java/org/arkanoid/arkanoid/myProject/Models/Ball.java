@@ -6,6 +6,17 @@ public class Ball extends MovableObject {
     private int speed;
     private int directionX, directionY;
 
+    public Ball() {
+        this(0, 0, 0, 0);
+    }
+
+    public Ball(int x, int y, int width, int height) {
+        super(x, y, width, height);
+        this.speed = 1;
+        this.directionX = 1;
+        this.directionY = 1;
+    }
+
     public int getSpeed() {
         return speed;
     }
@@ -28,17 +39,6 @@ public class Ball extends MovableObject {
 
     public void setDirectionY(int directionY) {
         this.directionY = directionY;
-    }
-
-    public Ball() {
-        this(0, 0, 0, 0);
-    }
-
-    public Ball(int x, int y, int width, int height) {
-        super(x, y, width, height);
-        this.speed = 1;
-        this.directionX = 1;
-        this.directionY = 1;
     }
 
     public void bounceOff(GameObject other) {
@@ -85,8 +85,7 @@ public class Ball extends MovableObject {
             bounceY();
 
             // Nếu là paddle và va từ phía trên -> điều chỉnh góc nhưng GIỮ tốc độ hiện tại
-            if (other instanceof Paddle && hitFromTop) {
-                Paddle paddle = (Paddle) other;
+            if (other instanceof Paddle paddle && hitFromTop) {
                 double ballCenter = getX() + getWidth() / 2.0;
                 double paddleCenter = paddle.getX() + paddle.getWidth() / 2.0;
                 double halfWidth = Math.max(1.0, paddle.getWidth() / 2.0);
@@ -109,6 +108,9 @@ public class Ball extends MovableObject {
                 setVelocityY(newVY);
             }
         }
+    }
+
+    public void checkCollision() {
     }
 
     public void bounceX() {

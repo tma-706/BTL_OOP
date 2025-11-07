@@ -4,6 +4,14 @@ public class Brick extends GameObject {
     protected int hitPoints;
     protected String type;
 
+    public Brick() {
+        this(0, 0, 0, 0);
+    }
+
+    public Brick(int x, int y, int width, int height) {
+        super(x, y, width, height);
+    }
+
     public int getHitPoints() {
         return hitPoints;
     }
@@ -18,14 +26,6 @@ public class Brick extends GameObject {
 
     public void setType(String type) {
         this.type = type;
-    }
-
-    public Brick() {
-        this(0, 0, 0, 0);
-    }
-
-    public Brick(int x, int y, int width, int height) {
-        super(x, y, width, height);
     }
 
     public void takeHit() {

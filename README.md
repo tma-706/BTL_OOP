@@ -122,12 +122,9 @@ myProject/
 │
 └─ pom.xml                                                    # Maven build, dependencies, plugin
 ```
-
 ## Thành viên nhóm
-
 - Trần Minh Anh
 - Vũ Thị Huyền Chang
 - Lê Thị Nhung
 - Nguyễn Minh Sơn
-
 ---
