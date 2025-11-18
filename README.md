@@ -128,3 +128,7 @@ myProject/
 - Lê Thị Nhung
 - Nguyễn Minh Sơn
 ---
+
+## Video demo game
+[▶️ Watch Demo](https://youtu.be/vXMSvtt-m6c)
+
